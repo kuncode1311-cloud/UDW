@@ -1302,6 +1302,7 @@ img {
   justify-content: center;
 }
 
+.fb-action-btn.is-bursting .fb-btn-icon-box img,
 .fb-action-btn.is-bursting .fb-btn-icon-box svg {
   animation: likePop 0.36s cubic-bezier(0.22, 1.5, 0.36, 1);
 }
@@ -1415,35 +1416,35 @@ img {
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
-.fb-react-item.anim-like .fb-react-icon-wrap svg {
+.fb-react-item.anim-like .fb-react-icon-wrap img {
   animation: fbLikeWave 1.8s ease-in-out infinite;
 }
 
-.fb-react-item.anim-love .fb-react-icon-wrap svg {
+.fb-react-item.anim-love .fb-react-icon-wrap img {
   animation: fbLoveBeat 1.25s ease-in-out infinite;
 }
 
-.fb-react-item.anim-care .fb-react-icon-wrap svg {
+.fb-react-item.anim-care .fb-react-icon-wrap img {
   animation: fbCareHug 1.7s ease-in-out infinite;
 }
 
-.fb-react-item.anim-haha .fb-react-icon-wrap svg {
+.fb-react-item.anim-haha .fb-react-icon-wrap img {
   animation: fbHahaLaugh 1.1s ease-in-out infinite;
 }
 
-.fb-react-item.anim-wow .fb-react-icon-wrap svg {
+.fb-react-item.anim-wow .fb-react-icon-wrap img {
   animation: fbWowGasp 1.5s ease-in-out infinite;
 }
 
-.fb-react-item.anim-sad .fb-react-icon-wrap svg {
+.fb-react-item.anim-sad .fb-react-icon-wrap img {
   animation: fbSadSway 2.1s ease-in-out infinite;
 }
 
-.fb-react-item.anim-angry .fb-react-icon-wrap svg {
+.fb-react-item.anim-angry .fb-react-icon-wrap img {
   animation: fbAngryShake 0.9s ease-in-out infinite;
 }
 
-.fb-react-item:hover .fb-react-icon-wrap svg {
+.fb-react-item:hover .fb-react-icon-wrap img {
   animation-duration: 0.62s;
 }
 
@@ -2203,7 +2204,7 @@ img {
     height: 34px;
   }
 
-  .fb-react-item svg {
+  .fb-react-item img {
     width: 34px;
     height: 34px;
   }
