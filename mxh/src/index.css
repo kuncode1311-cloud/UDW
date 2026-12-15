@@ -63,13 +63,13 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--tk-bg);
 }
 
-html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--tk-bg);
+  background-color: transparent;
   color: var(--tk-text);
   font-family: var(--tk-font-body);
   font-size: 15px;
@@ -78,19 +78,24 @@ body {
   overflow-x: clip;
 }
 
-/* Hình nền bầu trời pastel phong cách MOS phủ lớp sương nhẹ giúp thẻ trắng & chữ luôn sắc nét */
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hình nền bầu trời pastel MOS hiển thị rõ đẹp phía sau các thẻ trắng, không che chữ */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   background:
     linear-gradient(
       180deg,
-      rgba(218, 234, 252, 0.34) 0%,
-      rgba(232, 241, 252, 0.52) 52%,
-      rgba(222, 236, 252, 0.42) 100%
+      rgba(218, 234, 252, 0.14) 0%,
+      rgba(235, 243, 253, 0.24) 55%,
+      rgba(220, 236, 252, 0.18) 100%
     ),
     url('./assets/trikun-sky-bg.jpg') center / cover no-repeat;
 }
