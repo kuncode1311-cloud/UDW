@@ -1,0 +1,32 @@
+// Hiển thị lưới ảnh bài viết đẹp kiểu Facebook (1, 2, 3, 4+ ảnh)
+function PostMedia({ images }) {
+  if (!images || images.length === 0) return null;
+
+  const soLuong = images.length;
+  const anhHienThi = images.slice(0, 4);
+  const soAnhConLai = soLuong - 4;
+
+  const layoutClass =
+    soLuong === 1
+      ? 'grid-1'
+      : soLuong === 2
+        ? 'grid-2'
+        : soLuong === 3
+          ? 'grid-3'
+          : 'grid-4';
+
+  return (
+    <div className={`fb-media-grid ${layoutClass}`}>
+      {anhHienThi.map((src, index) => (
+        <div key={`${src}-${index}`} className="fb-media-tile">
+          <img src={src} alt={`Ảnh bài viết ${index + 1}`} loading="lazy" />
+          {index === 3 && soAnhConLai > 0 && (
+            <span className="fb-media-more">+{soAnhConLai}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default PostMedia;
