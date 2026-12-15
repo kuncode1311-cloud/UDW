@@ -2,13 +2,7 @@ import { useEffect } from 'react';
 import PostCard from './PostCard';
 
 // Component danh sách bài viết (News Feed) chuẩn Buổi 5
-function NewsFeed({
-  posts,
-  onLike,
-  onAddComment,
-  onReplyComment,
-  onLikeComment,
-}) {
+function NewsFeed({ posts, onLike, onLikeComment }) {
   // Log quan sát quá trình Render và Vòng đời (Mount / Unmount)
   console.log('Render NewsFeed');
 
@@ -35,8 +29,6 @@ function NewsFeed({
           key={post.id}
           post={post}
           onLike={onLike}
-          onAddComment={onAddComment}
-          onReplyComment={onReplyComment}
           onLikeComment={onLikeComment}
         />
       ))}

@@ -20,25 +20,16 @@ function hienThiNoiDung(text) {
   );
 }
 
-// Component thẻ bài viết (hiệu ứng trượt hiện mượt khi cuộn trang)
-function PostCard({
-  post,
-  onLike,
-  onAddComment,
-  onReplyComment,
-  onLikeComment,
-}) {
-  // Log quan sát Rendering theo yêu cầu bài học
+// Component thẻ bài viết (tái sử dụng bằng map, có hiệu ứng mượt khi cuộn)
+function PostCard({ post, onLike, onLikeComment }) {
+  // Log quan sát Rendering theo yêu cầu Buổi 5
   console.log('Render PostCard:', post.id);
 
   const [moBinhLuan, setMoBinhLuan] = useState(post.comments.length > 0);
-  const [noiDungBinhLuan, setNoiDungBinhLuan] = useState('');
   const [daHienThi, setDaHienThi] = useState(false);
-
   const cardRef = useRef(null);
-  const inputRef = useRef(null);
 
-  // Hiệu ứng lướt trang: bài viết hiện mượt mà khi cuộn tới vùng nhìn thấy
+  // Hiệu ứng trượt nhẹ khi cuộn bài viết vào khung nhìn
   useEffect(() => {
     const el = cardRef.current;
     if (!el) return undefined;
@@ -73,35 +64,20 @@ function PostCard({
     danhSachIconThongKe.push('haha');
   }
 
-  function bamNutBinhLuan() {
-    setMoBinhLuan((prev) => {
-      const trangThaiMoi = !prev;
-      if (trangThaiMoi) {
-        setTimeout(() => inputRef.current?.focus(), 60);
-      }
-      return trangThaiMoi;
-    });
-  }
-
-  function guiBinhLuan(e) {
-    e.preventDefault();
-    const text = noiDungBinhLuan.trim();
-    if (!text) return;
-
-    onAddComment(post.id, text);
-    setNoiDungBinhLuan('');
-    setMoBinhLuan(true);
-  }
-
   return (
     <article
       ref={cardRef}
       className={`fb-post-card tk-reveal ${daHienThi ? 'is-visible' : ''}`}
     >
-      {/* Đầu bài viết: Ảnh đại diện, tác giả, thời gian và nhãn nhóm */}
+      {/* Đầu bài viết */}
       <div className="fb-post-header">
         <div className="fb-post-author-wrap">
-          <img src={post.avatar} alt={post.author} className="fb-post-avatar" />
+          <img
+            src={post.avatar}
+            alt={post.author}
+            className="fb-post-avatar"
+            decoding="async"
+          />
           <div className="fb-post-meta">
             <div className="fb-post-author-line">
               <strong className="fb-post-author">{post.author}</strong>
@@ -132,7 +108,7 @@ function PostCard({
       </div>
 
       {/* Lưới hình ảnh bài viết */}
-      <PostMedia images={post.images} />
+      <PostMedia images={post.images} priority={post.id === 1} />
 
       {/* Thống kê cảm xúc & bình luận */}
       <div className="fb-post-stats">
@@ -164,7 +140,7 @@ function PostCard({
         </button>
       </div>
 
-      {/* Thanh 2 nút tương tác thật: Cảm xúc (7 loại) & Bình luận */}
+      {/* Thanh 2 nút: Cảm xúc (7 loại) & Xem/ẩn bình luận */}
       <div className="fb-post-actions">
         <ReactionButton
           currentReaction={camXucHienTai}
@@ -174,14 +150,14 @@ function PostCard({
         <button
           type="button"
           className={`fb-action-btn ${moBinhLuan ? 'is-comment-open' : ''}`}
-          onClick={bamNutBinhLuan}
+          onClick={() => setMoBinhLuan((prev) => !prev)}
         >
           <MessageCircle size={18} />
           <span>Bình luận</span>
         </button>
       </div>
 
-      {/* Khu vực bình luận lồng nhau */}
+      {/* Khu vực bình luận mẫu (ô gửi bình luận mới tạm khóa) */}
       {moBinhLuan && (
         <div className="fb-comment-section">
           {post.comments.length > 0 && (
@@ -191,37 +167,35 @@ function PostCard({
                   key={comment.id}
                   comment={comment}
                   postId={post.id}
-                  onReply={onReplyComment}
                   onLikeComment={onLikeComment}
                 />
               ))}
             </div>
           )}
 
-          <form className="fb-comment-composer" onSubmit={guiBinhLuan}>
+          <div className="fb-comment-composer is-disabled" aria-disabled="true">
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
               className="fb-comment-avatar"
+              decoding="async"
             />
-            <div className="fb-comment-input-box">
+            <div className="fb-comment-input-box is-disabled">
               <input
-                ref={inputRef}
                 type="text"
-                value={noiDungBinhLuan}
-                onChange={(e) => setNoiDungBinhLuan(e.target.value)}
-                placeholder="Viết bình luận của bạn..."
+                disabled
+                placeholder="Chức năng viết bình luận mới chưa mở..."
               />
               <button
-                type="submit"
+                type="button"
                 className="fb-send-btn"
-                disabled={!noiDungBinhLuan.trim()}
-                aria-label="Gửi bình luận"
+                disabled
+                aria-label="Gửi bình luận (chưa mở)"
               >
                 <SendHorizontal size={16} />
               </button>
             </div>
-          </form>
+          </div>
         </div>
       )}
     </article>

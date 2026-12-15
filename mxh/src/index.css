@@ -875,9 +875,33 @@ img {
   box-shadow: 0 6px 0 var(--tk-amber-deep);
 }
 
-.tk-composer-cta:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--tk-amber-deep);
+.tk-composer-bar.is-disabled {
+  opacity: 0.84;
+}
+
+.tk-composer-bar.is-disabled:hover {
+  border-color: var(--tk-border);
+  box-shadow: var(--tk-shadow-card);
+}
+
+.tk-composer-input-btn:disabled {
+  cursor: not-allowed;
+  background: var(--tk-surface-soft);
+  border-color: var(--tk-border-inner);
+  color: var(--tk-text-muted);
+}
+
+.tk-composer-cta.is-locked {
+  background: var(--tk-pill);
+  color: var(--tk-text-muted);
+  border-color: var(--tk-border-inner);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.tk-composer-cta.is-locked:hover {
+  transform: none;
+  box-shadow: none;
 }
 
 /* Thanh tiêu đề bảng tin */
@@ -1650,6 +1674,28 @@ img {
 
 .fb-comment-act-btn.is-liked {
   color: var(--tk-primary);
+}
+
+.fb-comment-act-btn.is-disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.fb-comment-act-btn.is-disabled:hover {
+  color: #94a3b8;
+  text-decoration: none;
+}
+
+.fb-comment-input-box.is-disabled {
+  background: #f1f5fb;
+  border-color: #d5e2f2;
+  cursor: not-allowed;
+}
+
+.fb-comment-input-box.is-disabled input {
+  cursor: not-allowed;
+  color: #94a3b8;
 }
 
 .fb-replies-block {

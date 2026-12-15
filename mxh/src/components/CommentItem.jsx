@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { SendHorizontal } from 'lucide-react';
 import { currentUser, onlineContacts } from '../data/posts';
 import { CommentReactionButton, ReactionIcon } from './ReactionPicker';
 
@@ -14,8 +12,7 @@ function hienThiNoiDungBinhLuan(text) {
   if (!text.startsWith('@')) return text;
 
   const matchedName = KNOWN_NAMES.find(
-    (name) =>
-      text.startsWith(`@${name} `) || text === `@${name}`
+    (name) => text.startsWith(`@${name} `) || text === `@${name}`
   );
 
   if (matchedName) {
@@ -28,46 +25,14 @@ function hienThiNoiDungBinhLuan(text) {
     );
   }
 
-  // Fallback nếu người dùng tự gõ @tên khác
-  const fallback = text.match(/^(@\S+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){0,2})(\s+.*)?$/);
-  if (!fallback) return text;
-
-  return (
-    <>
-      <span className="tk-mention-tag">{fallback[1]}</span>
-      {fallback[2] || ''}
-    </>
-  );
+  return text;
 }
 
-// Hiển thị 1 bình luận gọn đẹp + hỗ trợ đủ 7 cảm xúc động & phản hồi lồng nhau
-function CommentItem({
-  comment,
-  postId,
-  depth = 0,
-  onReply,
-  onLikeComment,
-}) {
-  const [dangTraLoi, setDangTraLoi] = useState(false);
-  const [noiDungTraLoi, setNoiDungTraLoi] = useState('');
-
+// Hiển thị 1 bình luận mẫu và các phản hồi con (nút Phản hồi tạm khóa)
+function CommentItem({ comment, postId, depth = 0, onLikeComment }) {
   const danhSachPhanHoi = comment.replies || [];
   const laPhanHoi = depth > 0;
   const camXucHienTai = comment.userReaction || (comment.liked ? 'like' : null);
-
-  function guiPhanHoi(e) {
-    e.preventDefault();
-    const text = noiDungTraLoi.trim();
-    if (!text) return;
-
-    const noiDungGui = text.startsWith('@')
-      ? text
-      : `@${comment.author} ${text}`;
-
-    onReply(postId, comment.id, noiDungGui);
-    setNoiDungTraLoi('');
-    setDangTraLoi(false);
-  }
 
   return (
     <div className={`fb-comment-node ${laPhanHoi ? 'is-reply' : ''}`}>
@@ -76,6 +41,7 @@ function CommentItem({
           src={comment.avatar}
           alt={comment.author}
           className={`fb-comment-avatar ${laPhanHoi ? 'small' : ''}`}
+          decoding="async"
         />
 
         <div className="fb-comment-body">
@@ -105,40 +71,13 @@ function CommentItem({
             />
             <button
               type="button"
-              className="fb-comment-act-btn"
-              onClick={() => setDangTraLoi((prev) => !prev)}
+              className="fb-comment-act-btn is-disabled"
+              disabled
+              title="Chức năng phản hồi chưa mở"
             >
               Phản hồi
             </button>
           </div>
-
-          {/* Ô nhập phản hồi cho bình luận này */}
-          {dangTraLoi && (
-            <form className="fb-reply-form" onSubmit={guiPhanHoi}>
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="fb-comment-avatar small"
-              />
-              <div className="fb-comment-input-box">
-                <input
-                  type="text"
-                  value={noiDungTraLoi}
-                  onChange={(e) => setNoiDungTraLoi(e.target.value)}
-                  placeholder={`Phản hồi ${comment.author}...`}
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  className="fb-send-btn"
-                  disabled={!noiDungTraLoi.trim()}
-                  aria-label="Gửi phản hồi"
-                >
-                  <SendHorizontal size={15} />
-                </button>
-              </div>
-            </form>
-          )}
         </div>
       </div>
 
@@ -154,7 +93,6 @@ function CommentItem({
                 comment={reply}
                 postId={postId}
                 depth={depth + 1}
-                onReply={onReply}
                 onLikeComment={onLikeComment}
               />
             ))}

@@ -7,17 +7,12 @@ import StoryBar from './components/StoryBar';
 import CreatePostBox from './components/CreatePostBox';
 import NewsFeed from './components/NewsFeed';
 import Footer from './components/Footer';
-import { currentUser, initialPosts } from './data/posts';
-import {
-  addReplyToCommentTree,
-  countAllComments,
-  getCurrentTimeLabel,
-  reactInCommentTree,
-} from './utils/commentHelpers';
+import { initialPosts } from './data/posts';
+import { countAllComments, reactInCommentTree } from './utils/commentHelpers';
 
-const STORAGE_KEY = 'trikun_social_posts_v2';
+const STORAGE_KEY = 'trikun_social_posts_v3';
 
-// Đọc danh sách bài viết từ localStorage (nếu chưa có thì lấy 5 bài mẫu)
+// Đọc trạng thái cảm xúc đã lưu trong localStorage (nếu chưa có thì dùng 5 bài mẫu)
 function layBaiVietTuStorage() {
   try {
     const duLieuLuu = localStorage.getItem(STORAGE_KEY);
@@ -32,33 +27,33 @@ function layBaiVietTuStorage() {
 }
 
 function App() {
-  // State chính: danh sách bài viết, ẩn/hiện bảng tin và từ khóa tìm kiếm
+  // State chính chuẩn Buổi 5: danh sách 5 bài viết, ẩn/hiện bảng tin và từ khóa tìm kiếm
   const [posts, setPosts] = useState(layBaiVietTuStorage);
   const [showFeed, setShowFeed] = useState(true);
   const [tuKhoa, setTuKhoa] = useState('');
 
-  // State hiệu ứng cuộn trang: thanh tiến trình trên cùng & nút lên đầu trang
+  // State hiệu ứng cuộn trang: thanh tiến trình và nút lên đầu trang
   const [scrollProgress, setScrollProgress] = useState(0);
   const [hienLenDau, setHienLenDau] = useState(false);
 
   // Log quan sát quá trình Render App
   console.log('Render App');
 
-  // Đồng bộ tiêu đề tab trình duyệt khi số lượng bài viết thay đổi
+  // Đồng bộ tiêu đề tab trình duyệt bằng useEffect theo số bài viết
   useEffect(() => {
     document.title = `Trikun Social - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Lưu bài viết vào localStorage mỗi khi có thay đổi
+  // Tự động lưu trạng thái cảm xúc xuống localStorage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
     } catch {
-      // Bỏ qua nếu dung lượng ảnh vượt giới hạn localStorage
+      // Bỏ qua nếu trình duyệt chặn localStorage
     }
   }, [posts]);
 
-  // Lắng nghe vị trí cuộn trang mượt mà để cập nhật thanh tiến trình
+  // Theo dõi vị trí cuộn trang để cập nhật thanh tiến trình mượt
   useEffect(() => {
     function khiCuonTrang() {
       const scrollTop = window.scrollY;
@@ -75,7 +70,7 @@ function App() {
     return () => window.removeEventListener('scroll', khiCuonTrang);
   }, []);
 
-  // Cập nhật cảm xúc (7 cảm xúc động hoặc nhấn lại lần 2 để hủy)
+  // Cập nhật cảm xúc cho bài viết (7 cảm xúc động hoặc nhấn lại lần 2 để hủy)
   function handleReact(id, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) => {
@@ -102,80 +97,7 @@ function App() {
     );
   }
 
-  // Đăng bài viết mới lên đầu bảng tin
-  function handleCreatePost({ content, images }) {
-    const baiVietMoi = {
-      id: Date.now(),
-      author: currentUser.name,
-      avatar: currentUser.avatar,
-      badge: currentUser.role,
-      time: getCurrentTimeLabel(),
-      privacy: 'public',
-      feeling: '',
-      content,
-      images,
-      likes: 0,
-      liked: false,
-      userReaction: null,
-      comments: [],
-    };
-
-    setPosts((prevPosts) => [baiVietMoi, ...prevPosts]);
-    setShowFeed(true);
-  }
-
-  // Thêm bình luận mới vào bài viết
-  function handleAddComment(postId, noiDung) {
-    const binhLuanMoi = {
-      id: `cmt-${Date.now()}`,
-      author: currentUser.name,
-      avatar: currentUser.avatar,
-      content: noiDung,
-      time: getCurrentTimeLabel(),
-      likes: 0,
-      liked: false,
-      replies: [],
-    };
-
-    setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        post.id === postId
-          ? { ...post, comments: [...post.comments, binhLuanMoi] }
-          : post
-      )
-    );
-  }
-
-  // Thêm phản hồi lồng bên trong một bình luận khác
-  function handleReplyComment(postId, commentId, noiDung) {
-    const phanHoiMoi = {
-      id: `rep-${Date.now()}`,
-      author: currentUser.name,
-      avatar: currentUser.avatar,
-      content: noiDung,
-      time: getCurrentTimeLabel(),
-      likes: 0,
-      liked: false,
-      replies: [],
-    };
-
-    setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              comments: addReplyToCommentTree(
-                post.comments,
-                commentId,
-                phanHoiMoi
-              ),
-            }
-          : post
-      )
-    );
-  }
-
-  // Thả hoặc hủy 1 trong 7 cảm xúc cho bình luận
+  // Cập nhật cảm xúc cho bình luận mẫu
   function handleLikeComment(postId, commentId, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -228,8 +150,8 @@ function App() {
           {/* Dải khoảnh khắc nổi bật */}
           <StoryBar />
 
-          {/* Khung tạo bài viết mới */}
-          <CreatePostBox onCreatePost={handleCreatePost} />
+          {/* Thanh đăng bài tạm khóa (chưa triển khai ở Buổi 5) */}
+          <CreatePostBox />
 
           {/* Thanh tiêu đề bảng tin + nút Ẩn / Hiện bảng tin */}
           <div className="tk-feed-toolbar">
@@ -260,8 +182,6 @@ function App() {
             <NewsFeed
               posts={danhSachHienThi}
               onLike={handleReact}
-              onAddComment={handleAddComment}
-              onReplyComment={handleReplyComment}
               onLikeComment={handleLikeComment}
             />
           ) : (
@@ -290,7 +210,7 @@ function App() {
         <RightSidebar />
       </div>
 
-      {/* Nút cuộn mượt lên đầu trang khi người dùng lướt xuống sâu */}
+      {/* Nút cuộn mượt lên đầu trang */}
       <button
         type="button"
         className={`tk-back-to-top ${hienLenDau ? 'is-shown' : ''}`}
