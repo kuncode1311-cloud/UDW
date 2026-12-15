@@ -78,6 +78,23 @@ body {
   overflow-x: clip;
 }
 
+/* Hình nền bầu trời pastel phong cách MOS phủ lớp sương nhẹ giúp thẻ trắng & chữ luôn sắc nét */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(218, 234, 252, 0.34) 0%,
+      rgba(232, 241, 252, 0.52) 52%,
+      rgba(222, 236, 252, 0.42) 100%
+    ),
+    url('./assets/trikun-sky-bg.jpg') center / cover no-repeat;
+}
+
 button,
 input,
 textarea {
