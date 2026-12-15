@@ -62,23 +62,15 @@ function ReactionButton({ currentReaction, onReact }) {
   function bamNutChinh() {
     clearTimeout(timerRef.current);
     setMoKhay(false);
-    if (!currentReaction) {
-      kichHoatHieuUng();
-      onReact('like');
-    } else {
-      onReact(null);
-    }
+    kichHoatHieuUng();
+    onReact(currentReaction || 'like');
   }
 
   function chonCamXuc(reactionId) {
     clearTimeout(timerRef.current);
     setMoKhay(false);
-    if (currentReaction === reactionId) {
-      onReact(null);
-    } else {
-      kichHoatHieuUng();
-      onReact(reactionId);
-    }
+    kichHoatHieuUng();
+    onReact(reactionId);
   }
 
   return (
@@ -156,13 +148,13 @@ export function CommentReactionButton({ currentReaction, onReact }) {
   function bamNhanh() {
     clearTimeout(timerRef.current);
     setMoKhay(false);
-    onReact(currentReaction ? null : 'like');
+    onReact(currentReaction || 'like');
   }
 
   function chonCamXuc(reactionId) {
     clearTimeout(timerRef.current);
     setMoKhay(false);
-    onReact(currentReaction === reactionId ? null : reactionId);
+    onReact(reactionId);
   }
 
   return (

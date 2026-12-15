@@ -151,13 +151,7 @@ function PostCard({
               ))}
             </span>
           )}
-          <span className="fb-likes-count">
-            {camXucHienTai
-              ? post.likes > 1
-                ? `Bạn và ${post.likes - 1} người khác`
-                : 'Bạn đã thả cảm xúc'
-              : `${post.likes} cảm xúc`}
-          </span>
+          <span className="fb-likes-count">{post.likes} lượt thích</span>
         </div>
 
         <button

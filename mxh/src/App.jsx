@@ -15,7 +15,7 @@ import {
   reactInCommentTree,
 } from './utils/commentHelpers';
 
-const STORAGE_KEY = 'trikun_social_posts_v3';
+const STORAGE_KEY = 'trikun_social_posts_v4';
 
 // Đọc dữ liệu bài viết (cảm xúc & bình luận) đã lưu trong localStorage
 function layBaiVietTuStorage() {
@@ -75,30 +75,19 @@ function App() {
     return () => window.removeEventListener('scroll', khiCuonTrang);
   }, []);
 
-  // Cập nhật cảm xúc cho bài viết (7 cảm xúc động hoặc nhấn lại lần 2 để hủy)
-  function handleReact(id, reactionId) {
+  // Tăng lượt thích / cảm xúc cho bài viết (cộng dồn bất biến giống mẫu Buổi 5)
+  function handleLike(id, reactionId = 'like') {
     setPosts((prevPosts) =>
-      prevPosts.map((post) => {
-        if (post.id !== id) return post;
-
-        const camXucCu = post.userReaction || (post.liked ? 'like' : null);
-
-        if (!reactionId) {
-          return {
-            ...post,
-            liked: false,
-            userReaction: null,
-            likes: camXucCu ? Math.max(0, post.likes - 1) : post.likes,
-          };
-        }
-
-        return {
-          ...post,
-          liked: true,
-          userReaction: reactionId,
-          likes: camXucCu ? post.likes : post.likes + 1,
-        };
-      })
+      prevPosts.map((post) =>
+        post.id === id
+          ? {
+              ...post,
+              likes: post.likes + 1,
+              liked: true,
+              userReaction: reactionId,
+            }
+          : post
+      )
     );
   }
 
@@ -239,7 +228,7 @@ function App() {
           {showFeed ? (
             <NewsFeed
               posts={danhSachHienThi}
-              onLike={handleReact}
+              onLike={handleLike}
               onAddComment={handleAddComment}
               onReplyComment={handleReplyComment}
               onLikeComment={handleLikeComment}
