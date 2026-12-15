@@ -271,4 +271,77 @@ function ReactionButton({ currentReaction, onReact }) {
   );
 }
 
+// Nút chọn 7 cảm xúc gọn nhẹ dùng ngay trong từng bình luận
+export function CommentReactionButton({ currentReaction, onReact }) {
+  const [moKhay, setMoKhay] = useState(false);
+  const timerRef = useRef(null);
+
+  const camXucHienTai = REACTIONS.find((item) => item.id === currentReaction);
+
+  function khiReVao() {
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setMoKhay(true), 160);
+  }
+
+  function khiReRa() {
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setMoKhay(false), 240);
+  }
+
+  function bamNhanh() {
+    clearTimeout(timerRef.current);
+    setMoKhay(false);
+    onReact(currentReaction ? null : 'like');
+  }
+
+  function chonCamXuc(reactionId) {
+    clearTimeout(timerRef.current);
+    setMoKhay(false);
+    onReact(currentReaction === reactionId ? null : reactionId);
+  }
+
+  return (
+    <span
+      className="fb-cmt-react-slot"
+      onMouseEnter={khiReVao}
+      onMouseLeave={khiReRa}
+    >
+      {moKhay && (
+        <div
+          className="fb-reaction-dock is-compact"
+          role="menu"
+          aria-label="Chọn cảm xúc bình luận"
+        >
+          {REACTIONS.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`fb-react-item anim-${item.id} ${
+                currentReaction === item.id ? 'is-selected' : ''
+              }`}
+              style={{ '--delay': `${idx * 26}ms` }}
+              onClick={() => chonCamXuc(item.id)}
+              aria-label={item.label}
+            >
+              <span className="fb-react-tooltip">{item.label}</span>
+              <span className="fb-react-icon-wrap">
+                <ReactionIcon type={item.id} size={32} />
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <button
+        type="button"
+        className={`fb-comment-act-btn ${camXucHienTai ? 'is-liked' : ''}`}
+        style={camXucHienTai ? { color: camXucHienTai.color } : undefined}
+        onClick={bamNhanh}
+      >
+        {camXucHienTai ? camXucHienTai.label : 'Thích'}
+      </button>
+    </span>
+  );
+}
+
 export default ReactionButton;

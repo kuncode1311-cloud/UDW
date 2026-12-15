@@ -1,22 +1,46 @@
 import { useState } from 'react';
-import { SendHorizontal, ThumbsUp } from 'lucide-react';
-import { currentUser } from '../data/posts';
+import { SendHorizontal } from 'lucide-react';
+import { currentUser, onlineContacts } from '../data/posts';
+import { CommentReactionButton, ReactionIcon } from './ReactionPicker';
 
-// Tách phần @Tên ở đầu bình luận để tô màu nổi bật (giống tag tên trên Facebook)
+// Danh sách tên thành viên để nhận diện chính xác @Tag (không nuốt chữ viết hoa kế tiếp)
+const KNOWN_NAMES = [
+  currentUser.name,
+  ...onlineContacts.map((item) => item.name),
+].sort((a, b) => b.length - a.length);
+
+// Tách phần @Tên ở đầu bình luận để tô màu nổi bật
 function hienThiNoiDungBinhLuan(text) {
-  const match = text.match(/^(@[A-ZÀ-Ỹa-zà-ỹ0-9_]+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹÀ-Ỹ]*){0,3})(\s+.*)?$/);
-  if (!match) return text;
+  if (!text.startsWith('@')) return text;
 
-  const [, tagTen, phanConLai] = match;
+  const matchedName = KNOWN_NAMES.find(
+    (name) =>
+      text.startsWith(`@${name} `) || text === `@${name}`
+  );
+
+  if (matchedName) {
+    const tagTen = `@${matchedName}`;
+    return (
+      <>
+        <span className="tk-mention-tag">{tagTen}</span>
+        {text.slice(tagTen.length)}
+      </>
+    );
+  }
+
+  // Fallback nếu người dùng tự gõ @tên khác
+  const fallback = text.match(/^(@\S+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){0,2})(\s+.*)?$/);
+  if (!fallback) return text;
+
   return (
     <>
-      <span className="tk-mention-tag">{tagTen}</span>
-      {phanConLai || ''}
+      <span className="tk-mention-tag">{fallback[1]}</span>
+      {fallback[2] || ''}
     </>
   );
 }
 
-// Hiển thị 1 bình luận và các phản hồi con (chỉ thụt lề tối đa 1 cấp như Facebook để không bị lệch vào trong quá nhiều)
+// Hiển thị 1 bình luận gọn đẹp + hỗ trợ đủ 7 cảm xúc động & phản hồi lồng nhau
 function CommentItem({
   comment,
   postId,
@@ -29,6 +53,7 @@ function CommentItem({
 
   const danhSachPhanHoi = comment.replies || [];
   const laPhanHoi = depth > 0;
+  const camXucHienTai = comment.userReaction || (comment.liked ? 'like' : null);
 
   function guiPhanHoi(e) {
     e.preventDefault();
@@ -64,23 +89,20 @@ function CommentItem({
 
             {comment.likes > 0 && (
               <span className="fb-comment-like-pill">
-                <span className="fb-mini-thumb">
-                  <ThumbsUp size={10} fill="#ffffff" strokeWidth={0} />
-                </span>
-                {comment.likes}
+                <ReactionIcon type={camXucHienTai || 'like'} size={15} />
+                <span>{comment.likes}</span>
               </span>
             )}
           </div>
 
           <div className="fb-comment-actions">
             <span className="fb-comment-time">{comment.time}</span>
-            <button
-              type="button"
-              className={`fb-comment-act-btn ${comment.liked ? 'is-liked' : ''}`}
-              onClick={() => onLikeComment(postId, comment.id)}
-            >
-              Thích
-            </button>
+            <CommentReactionButton
+              currentReaction={camXucHienTai}
+              onReact={(reactionId) =>
+                onLikeComment(postId, comment.id, reactionId)
+              }
+            />
             <button
               type="button"
               className="fb-comment-act-btn"
@@ -120,7 +142,7 @@ function CommentItem({
         </div>
       </div>
 
-      {/* Các phản hồi con: chỉ thụt lề 1 lần ở cấp 0, từ cấp 1 trở đi xếp thẳng hàng gọn đẹp như Facebook */}
+      {/* Chỉ thụt lề 1 cấp ở cấp 0, từ cấp 1 trở đi xếp thẳng hàng gọn đẹp */}
       {danhSachPhanHoi.length > 0 && (
         <div
           className={`fb-replies-block ${depth === 0 ? 'is-indented' : 'is-flat'}`}

@@ -12,7 +12,7 @@ import {
   addReplyToCommentTree,
   countAllComments,
   getCurrentTimeLabel,
-  toggleLikeInCommentTree,
+  reactInCommentTree,
 } from './utils/commentHelpers';
 
 const STORAGE_KEY = 'trikun_social_posts_v2';
@@ -175,14 +175,18 @@ function App() {
     );
   }
 
-  // Bật / hủy thích cho bình luận
-  function handleLikeComment(postId, commentId) {
+  // Thả hoặc hủy 1 trong 7 cảm xúc cho bình luận
+  function handleLikeComment(postId, commentId, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
         post.id === postId
           ? {
               ...post,
-              comments: toggleLikeInCommentTree(post.comments, commentId),
+              comments: reactInCommentTree(
+                post.comments,
+                commentId,
+                reactionId
+              ),
             }
           : post
       )

@@ -29,22 +29,33 @@ export function addReplyToCommentTree(comments, targetId, newReply) {
   });
 }
 
-// Bật hoặc hủy thích cho một bình luận bất kỳ
-export function toggleLikeInCommentTree(comments, targetId) {
+// Cập nhật cảm xúc (7 cảm xúc hoặc hủy) cho một bình luận bất kỳ
+export function reactInCommentTree(comments, targetId, reactionId) {
   return comments.map((comment) => {
     if (comment.id === targetId) {
-      const nextLiked = !comment.liked;
+      const camXucCu = comment.userReaction || (comment.liked ? 'like' : null);
+
+      if (!reactionId) {
+        return {
+          ...comment,
+          liked: false,
+          userReaction: null,
+          likes: camXucCu ? Math.max(0, comment.likes - 1) : comment.likes,
+        };
+      }
+
       return {
         ...comment,
-        liked: nextLiked,
-        likes: nextLiked ? comment.likes + 1 : Math.max(0, comment.likes - 1),
+        liked: true,
+        userReaction: reactionId,
+        likes: camXucCu ? comment.likes : comment.likes + 1,
       };
     }
 
     if (comment.replies && comment.replies.length > 0) {
       return {
         ...comment,
-        replies: toggleLikeInCommentTree(comment.replies, targetId),
+        replies: reactInCommentTree(comment.replies, targetId, reactionId),
       };
     }
 
