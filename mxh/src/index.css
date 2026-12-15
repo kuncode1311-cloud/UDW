@@ -83,15 +83,14 @@ body {
   z-index: 1;
 }
 
-/* Hình nền bầu trời & mây 3D sắc nét, đậm màu tươi tắn phía sau các thẻ trắng */
+/* Hình nền bầu trời xanh, mây 3D & đồi cỏ vector sắc nét 4K phong cách MOS */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: url('./assets/trikun-sky-bg.jpg') center / cover no-repeat;
-  filter: saturate(1.24) contrast(1.07);
+  background: url('./assets/trikun-sky-bg.svg') center / cover no-repeat;
 }
 
 button,
