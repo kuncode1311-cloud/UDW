@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe, MessageCircle, Users } from 'lucide-react';
+import { Globe, MessageCircle, SendHorizontal, Users } from 'lucide-react';
+import { currentUser } from '../data/posts';
 import { countAllComments } from '../utils/commentHelpers';
 import PostMedia from './PostMedia';
 import CommentItem from './CommentItem';
@@ -150,7 +151,7 @@ function PostCard({ post, onLike, onLikeComment }) {
         </button>
       </div>
 
-      {/* Khu vực xem bình luận mẫu (chỉ mở xem, không có form thêm bình luận) */}
+      {/* Khu vực xem bình luận mẫu + ô nhập bình luận tạm khóa (disabled) */}
       {moBinhLuan && (
         <div className="fb-comment-section">
           {post.comments.length > 0 ? (
@@ -167,6 +168,34 @@ function PostCard({ post, onLike, onLikeComment }) {
           ) : (
             <p className="fb-comment-empty">Chưa có bình luận nào cho bài viết này.</p>
           )}
+
+          <div
+            className="fb-comment-composer is-disabled"
+            style={{ marginTop: 12 }}
+            aria-disabled="true"
+          >
+            <img
+              src={currentUser.avatar}
+              alt={currentUser.name}
+              className="fb-comment-avatar"
+              decoding="async"
+            />
+            <div className="fb-comment-input-box is-disabled">
+              <input
+                type="text"
+                disabled
+                placeholder="Viết bình luận... (Chức năng chưa mở)"
+              />
+              <button
+                type="button"
+                className="fb-send-btn"
+                disabled
+                aria-label="Gửi bình luận (chưa mở)"
+              >
+                <SendHorizontal size={16} />
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </article>
