@@ -83,21 +83,15 @@ body {
   z-index: 1;
 }
 
-/* Hình nền bầu trời pastel MOS hiển thị rõ đẹp phía sau các thẻ trắng, không che chữ */
+/* Hình nền bầu trời & mây 3D sắc nét, đậm màu tươi tắn phía sau các thẻ trắng */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(218, 234, 252, 0.14) 0%,
-      rgba(235, 243, 253, 0.24) 55%,
-      rgba(220, 236, 252, 0.18) 100%
-    ),
-    url('./assets/trikun-sky-bg.jpg') center / cover no-repeat;
+  background: url('./assets/trikun-sky-bg.jpg') center / cover no-repeat;
+  filter: saturate(1.24) contrast(1.07);
 }
 
 button,
