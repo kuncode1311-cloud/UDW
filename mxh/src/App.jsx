@@ -7,12 +7,17 @@ import StoryBar from './components/StoryBar';
 import CreatePostBox from './components/CreatePostBox';
 import NewsFeed from './components/NewsFeed';
 import Footer from './components/Footer';
-import { initialPosts } from './data/posts';
-import { countAllComments, reactInCommentTree } from './utils/commentHelpers';
+import { currentUser, initialPosts } from './data/posts';
+import {
+  addReplyToCommentTree,
+  countAllComments,
+  getCurrentTimeLabel,
+  reactInCommentTree,
+} from './utils/commentHelpers';
 
 const STORAGE_KEY = 'trikun_social_posts_v3';
 
-// Đọc trạng thái cảm xúc đã lưu trong localStorage (nếu chưa có thì dùng 5 bài mẫu)
+// Đọc dữ liệu bài viết (cảm xúc & bình luận) đã lưu trong localStorage
 function layBaiVietTuStorage() {
   try {
     const duLieuLuu = localStorage.getItem(STORAGE_KEY);
@@ -27,7 +32,7 @@ function layBaiVietTuStorage() {
 }
 
 function App() {
-  // State chính chuẩn Buổi 5: danh sách 5 bài viết, ẩn/hiện bảng tin và từ khóa tìm kiếm
+  // State chính chuẩn Buổi 5: danh sách bài viết, ẩn/hiện bảng tin và từ khóa tìm kiếm
   const [posts, setPosts] = useState(layBaiVietTuStorage);
   const [showFeed, setShowFeed] = useState(true);
   const [tuKhoa, setTuKhoa] = useState('');
@@ -44,7 +49,7 @@ function App() {
     document.title = `Trikun Social - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Tự động lưu trạng thái cảm xúc xuống localStorage
+  // Tự động lưu trạng thái cảm xúc & bình luận xuống localStorage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
@@ -97,7 +102,60 @@ function App() {
     );
   }
 
-  // Cập nhật cảm xúc cho bình luận mẫu
+  // Thêm bình luận mới vào bài viết
+  function handleAddComment(postId, noiDung) {
+    const binhLuanMoi = {
+      id: `cmt-${Date.now()}`,
+      author: currentUser.name,
+      avatar: currentUser.avatar,
+      content: noiDung,
+      time: getCurrentTimeLabel(),
+      likes: 0,
+      liked: false,
+      userReaction: null,
+      replies: [],
+    };
+
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId
+          ? { ...post, comments: [...post.comments, binhLuanMoi] }
+          : post
+      )
+    );
+  }
+
+  // Thêm phản hồi lồng bên trong một bình luận khác
+  function handleReplyComment(postId, commentId, noiDung) {
+    const phanHoiMoi = {
+      id: `rep-${Date.now()}`,
+      author: currentUser.name,
+      avatar: currentUser.avatar,
+      content: noiDung,
+      time: getCurrentTimeLabel(),
+      likes: 0,
+      liked: false,
+      userReaction: null,
+      replies: [],
+    };
+
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              comments: addReplyToCommentTree(
+                post.comments,
+                commentId,
+                phanHoiMoi
+              ),
+            }
+          : post
+      )
+    );
+  }
+
+  // Cập nhật cảm xúc cho bình luận
   function handleLikeComment(postId, commentId, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -182,6 +240,8 @@ function App() {
             <NewsFeed
               posts={danhSachHienThi}
               onLike={handleReact}
+              onAddComment={handleAddComment}
+              onReplyComment={handleReplyComment}
               onLikeComment={handleLikeComment}
             />
           ) : (

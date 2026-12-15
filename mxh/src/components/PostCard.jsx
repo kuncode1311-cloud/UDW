@@ -20,14 +20,23 @@ function hienThiNoiDung(text) {
   );
 }
 
-// Component thẻ bài viết (tái sử dụng bằng map, có hiệu ứng mượt khi cuộn)
-function PostCard({ post, onLike, onLikeComment }) {
+// Component thẻ bài viết (tái sử dụng bằng map, hỗ trợ 7 cảm xúc & bình luận lồng nhau)
+function PostCard({
+  post,
+  onLike,
+  onAddComment,
+  onReplyComment,
+  onLikeComment,
+}) {
   // Log quan sát Rendering theo yêu cầu Buổi 5
   console.log('Render PostCard:', post.id);
 
   const [moBinhLuan, setMoBinhLuan] = useState(post.comments.length > 0);
+  const [noiDungBinhLuan, setNoiDungBinhLuan] = useState('');
   const [daHienThi, setDaHienThi] = useState(false);
+
   const cardRef = useRef(null);
+  const inputRef = useRef(null);
 
   // Hiệu ứng trượt nhẹ khi cuộn bài viết vào khung nhìn
   useEffect(() => {
@@ -62,6 +71,26 @@ function PostCard({ post, onLike, onLikeComment }) {
   }
   if (!danhSachIconThongKe.includes('haha') && post.likes >= 7) {
     danhSachIconThongKe.push('haha');
+  }
+
+  function bamNutBinhLuan() {
+    setMoBinhLuan((prev) => {
+      const next = !prev;
+      if (next) {
+        setTimeout(() => inputRef.current?.focus(), 60);
+      }
+      return next;
+    });
+  }
+
+  function guiBinhLuan(e) {
+    e.preventDefault();
+    const text = noiDungBinhLuan.trim();
+    if (!text) return;
+
+    onAddComment(post.id, text);
+    setNoiDungBinhLuan('');
+    setMoBinhLuan(true);
   }
 
   return (
@@ -140,7 +169,7 @@ function PostCard({ post, onLike, onLikeComment }) {
         </button>
       </div>
 
-      {/* Thanh 2 nút: Cảm xúc (7 loại) & Xem/ẩn bình luận */}
+      {/* Thanh 2 nút: Cảm xúc (7 loại) & Bình luận */}
       <div className="fb-post-actions">
         <ReactionButton
           currentReaction={camXucHienTai}
@@ -150,14 +179,14 @@ function PostCard({ post, onLike, onLikeComment }) {
         <button
           type="button"
           className={`fb-action-btn ${moBinhLuan ? 'is-comment-open' : ''}`}
-          onClick={() => setMoBinhLuan((prev) => !prev)}
+          onClick={bamNutBinhLuan}
         >
           <MessageCircle size={18} />
           <span>Bình luận</span>
         </button>
       </div>
 
-      {/* Khu vực bình luận mẫu (ô gửi bình luận mới tạm khóa) */}
+      {/* Khu vực bình luận (viết bình luận mới + phản hồi lồng nhau) */}
       {moBinhLuan && (
         <div className="fb-comment-section">
           {post.comments.length > 0 && (
@@ -167,35 +196,38 @@ function PostCard({ post, onLike, onLikeComment }) {
                   key={comment.id}
                   comment={comment}
                   postId={post.id}
+                  onReply={onReplyComment}
                   onLikeComment={onLikeComment}
                 />
               ))}
             </div>
           )}
 
-          <div className="fb-comment-composer is-disabled" aria-disabled="true">
+          <form className="fb-comment-composer" onSubmit={guiBinhLuan}>
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
               className="fb-comment-avatar"
               decoding="async"
             />
-            <div className="fb-comment-input-box is-disabled">
+            <div className="fb-comment-input-box">
               <input
+                ref={inputRef}
                 type="text"
-                disabled
-                placeholder="Chức năng viết bình luận mới chưa mở..."
+                value={noiDungBinhLuan}
+                onChange={(e) => setNoiDungBinhLuan(e.target.value)}
+                placeholder="Viết bình luận của bạn..."
               />
               <button
-                type="button"
+                type="submit"
                 className="fb-send-btn"
-                disabled
-                aria-label="Gửi bình luận (chưa mở)"
+                disabled={!noiDungBinhLuan.trim()}
+                aria-label="Gửi bình luận"
               >
                 <SendHorizontal size={16} />
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </article>
