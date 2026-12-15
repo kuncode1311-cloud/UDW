@@ -1513,27 +1513,46 @@ img {
 .fb-comment-bubble {
   background: #ffffff;
   border: 2px solid var(--tk-border);
-  border-radius: 15px;
-  padding: 8px 13px;
+  border-radius: 16px;
+  padding: 9px 14px;
   display: inline-block;
   max-width: 100%;
   box-shadow: 0 2px 0 rgba(15, 42, 92, 0.08);
+}
+
+.fb-comment-bubble.is-reply {
+  background: #f8fbff;
+  border-color: #b8cde8;
 }
 
 .fb-comment-author {
   display: block;
   font-size: 13px;
   font-weight: 800;
-  color: var(--tk-primary-dark);
-  margin-bottom: 2px;
+  color: #0b3c78;
+  margin-bottom: 3px;
 }
 
 .fb-comment-text {
   margin: 0;
   font-size: 14px;
   color: var(--tk-text);
-  line-height: 1.48;
+  line-height: 1.5;
   word-break: break-word;
+}
+
+/* Tag @TênNgườiDùng màu tím xanh nổi bật, tách biệt rõ với nội dung bình luận */
+.tk-mention-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-right: 4px;
+  border-radius: 8px;
+  background: #ede9fe;
+  border: 1.5px solid #c4b5fd;
+  color: #5b21b6;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .fb-comment-like-pill {
@@ -1590,15 +1609,27 @@ img {
 }
 
 .fb-replies-block {
-  margin-top: 9px;
+  margin-top: 8px;
+}
+
+/* Chỉ thụt lề 1 cấp duy nhất ở phản hồi cấp 1 (giống Facebook) để không bị đẩy sâu vào giữa */
+.fb-replies-block.is-indented {
+  margin-left: 16px;
+  padding-left: 14px;
+  border-left: 2.5px solid #7ab8f5;
+}
+
+/* Từ cấp 2 trở đi xếp thẳng hàng với cấp 1, dựa vào @Tag màu nổi để biết trả lời ai */
+.fb-replies-block.is-flat {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
 }
 
 .fb-replies-list {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  padding-left: 13px;
-  border-left: 2.5px solid #60a5fa;
 }
 
 .fb-comment-composer,
@@ -2111,7 +2142,8 @@ img {
     padding-right: 13px;
   }
 
-  .fb-replies-list {
+  .fb-replies-block.is-indented {
+    margin-left: 10px;
     padding-left: 10px;
   }
 }
