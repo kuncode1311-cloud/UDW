@@ -1523,7 +1523,14 @@ img {
   display: flex;
   flex-direction: column;
   gap: 11px;
-  margin-bottom: 13px;
+}
+
+.fb-comment-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tk-text-muted);
+  text-align: center;
+  padding: 4px 0;
 }
 
 .fb-comment-row {

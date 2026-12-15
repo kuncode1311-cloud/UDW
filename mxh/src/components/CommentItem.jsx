@@ -1,9 +1,7 @@
-import { useState } from 'react';
-import { SendHorizontal } from 'lucide-react';
 import { currentUser, onlineContacts } from '../data/posts';
 import { CommentReactionButton, ReactionIcon } from './ReactionPicker';
 
-// Danh sách tên thành viên để nhận diện chính xác @Tag (không nuốt chữ viết hoa kế tiếp)
+// Danh sách tên thành viên để nhận diện chính xác @Tag ở đầu bình luận
 const KNOWN_NAMES = [
   currentUser.name,
   ...onlineContacts.map((item) => item.name),
@@ -17,47 +15,22 @@ function hienThiNoiDungBinhLuan(text) {
     (name) => text.startsWith(`@${name} `) || text === `@${name}`
   );
 
-  if (matchedName) {
-    const tagTen = `@${matchedName}`;
-    return (
-      <>
-        <span className="tk-mention-tag">{tagTen}</span>
-        {text.slice(tagTen.length)}
-      </>
-    );
-  }
+  if (!matchedName) return text;
 
-  return text;
+  const tagTen = `@${matchedName}`;
+  return (
+    <>
+      <span className="tk-mention-tag">{tagTen}</span>
+      {text.slice(tagTen.length)}
+    </>
+  );
 }
 
-// Hiển thị 1 bình luận + hỗ trợ 7 cảm xúc & phản hồi lồng nhau
-function CommentItem({
-  comment,
-  postId,
-  depth = 0,
-  onReply,
-  onLikeComment,
-}) {
-  const [dangTraLoi, setDangTraLoi] = useState(false);
-  const [noiDungTraLoi, setNoiDungTraLoi] = useState('');
-
+// Hiển thị 1 bình luận mẫu và các phản hồi con bên trong (chỉ xem & thả cảm xúc)
+function CommentItem({ comment, postId, depth = 0, onLikeComment }) {
   const danhSachPhanHoi = comment.replies || [];
   const laPhanHoi = depth > 0;
   const camXucHienTai = comment.userReaction || (comment.liked ? 'like' : null);
-
-  function guiPhanHoi(e) {
-    e.preventDefault();
-    const text = noiDungTraLoi.trim();
-    if (!text) return;
-
-    const noiDungGui = text.startsWith('@')
-      ? text
-      : `@${comment.author} ${text}`;
-
-    onReply(postId, comment.id, noiDungGui);
-    setNoiDungTraLoi('');
-    setDangTraLoi(false);
-  }
 
   return (
     <div className={`fb-comment-node ${laPhanHoi ? 'is-reply' : ''}`}>
@@ -94,43 +67,7 @@ function CommentItem({
                 onLikeComment(postId, comment.id, reactionId)
               }
             />
-            <button
-              type="button"
-              className="fb-comment-act-btn"
-              onClick={() => setDangTraLoi((prev) => !prev)}
-            >
-              Phản hồi
-            </button>
           </div>
-
-          {/* Ô nhập phản hồi ngay bên dưới bình luận */}
-          {dangTraLoi && (
-            <form className="fb-reply-form" onSubmit={guiPhanHoi}>
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="fb-comment-avatar small"
-                decoding="async"
-              />
-              <div className="fb-comment-input-box">
-                <input
-                  type="text"
-                  value={noiDungTraLoi}
-                  onChange={(e) => setNoiDungTraLoi(e.target.value)}
-                  placeholder={`Phản hồi ${comment.author}...`}
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  className="fb-send-btn"
-                  disabled={!noiDungTraLoi.trim()}
-                  aria-label="Gửi phản hồi"
-                >
-                  <SendHorizontal size={15} />
-                </button>
-              </div>
-            </form>
-          )}
         </div>
       </div>
 
@@ -146,7 +83,6 @@ function CommentItem({
                 comment={reply}
                 postId={postId}
                 depth={depth + 1}
-                onReply={onReply}
                 onLikeComment={onLikeComment}
               />
             ))}
