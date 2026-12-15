@@ -124,13 +124,15 @@ img {
 
 .tk-scroll-bar {
   position: absolute;
-  top: 0;
+  bottom: -3.5px;
   left: 0;
   right: 0;
-  height: 3.5px;
-  background: linear-gradient(90deg, #ffe658 0%, #ff9f1a 55%, #48c3f7 100%);
+  height: 4px;
+  background: linear-gradient(90deg, #ffe658 0%, #ff9f1a 55%, #ff4d6d 100%);
+  box-shadow: 0 0 10px rgba(255, 196, 46, 0.85);
   transform-origin: 0 50%;
   transition: transform 0.08s linear;
+  z-index: 5;
 }
 
 .tk-header-inner {
@@ -320,17 +322,17 @@ img {
 .tk-sidebar-left,
 .tk-sidebar-right {
   position: sticky;
-  top: calc(var(--tk-header-h) + 20px);
+  top: calc(var(--tk-header-h) + 16px);
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .tk-sidebar-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 /* Thẻ hồ sơ sinh viên cột trái */
@@ -349,57 +351,57 @@ img {
 }
 
 .tk-profile-cover {
-  height: 54px;
+  height: 42px;
   background: linear-gradient(135deg, #0f6eb8 0%, #0b538e 100%);
   border-bottom: 3px solid var(--tk-sky-line);
 }
 
 .tk-profile-body {
-  padding: 0 14px 14px;
+  padding: 0 12px 12px;
   text-align: center;
 }
 
 .tk-profile-avatar {
-  width: 60px;
-  height: 60px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   object-fit: cover;
-  margin: -30px auto 7px;
+  margin: -27px auto 6px;
   border: 3px solid #ffffff;
-  outline: 2.5px solid var(--tk-primary);
-  box-shadow: 0 6px 14px rgba(9, 44, 88, 0.2);
+  outline: 2px solid var(--tk-primary);
+  box-shadow: 0 4px 12px rgba(9, 44, 88, 0.2);
 }
 
 .tk-profile-name {
   display: block;
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 800;
   color: #0b2d56;
 }
 
 .tk-profile-role {
   display: inline-block;
-  margin-top: 5px;
-  font-size: 11.5px;
+  margin-top: 3px;
+  font-size: 11px;
   font-weight: 800;
   color: #5b2d00;
   background: #fef08a;
   border: 1.5px solid #eab308;
-  padding: 2px 10px;
+  padding: 1px 9px;
   border-radius: 999px;
 }
 
 /* 3 ô thống kê nổi bật kiểu MOS */
 .tk-profile-metrics {
-  margin-top: 14px;
+  margin-top: 10px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .tk-profile-metrics div {
-  border-radius: 13px;
-  padding: 8px 4px;
+  border-radius: 11px;
+  padding: 6px 4px;
   color: #ffffff;
   border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
@@ -432,20 +434,20 @@ img {
   opacity: 0.94;
 }
 
-/* Thẻ thông tin tĩnh hai bên */
+/* Thẻ thông tin tĩnh hai bên (gọn gàng để vừa khít khung màn hình laptop) */
 .tk-info-card {
   background: var(--tk-surface);
   border-radius: var(--tk-radius-lg);
   border: 2px solid var(--tk-border);
   box-shadow: var(--tk-shadow-card);
-  padding: 15px;
+  padding: 12px;
 }
 
 .tk-card-heading {
-  margin: 0 0 11px;
-  padding-bottom: 9px;
+  margin: 0 0 9px;
+  padding-bottom: 7px;
   border-bottom: 2px solid var(--tk-border-inner);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -458,17 +460,19 @@ img {
   flex-shrink: 0;
 }
 
+/* Lưới 2x2 hiện đại cho Không gian Trikun giúp cột trái vừa khít màn hình, không bị cắt */
 .tk-topic-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .tk-topic-row {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px;
   border-radius: 12px;
   background: var(--tk-surface-soft);
   border: 1.5px solid var(--tk-border-inner);
@@ -477,15 +481,15 @@ img {
 
 .tk-topic-row:hover {
   border-color: var(--tk-border-accent);
-  transform: translateX(2px);
+  transform: translateY(-2px);
 }
 
 .tk-topic-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   border: 1.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -498,37 +502,40 @@ img {
 
 .tk-topic-text strong {
   display: block;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
   color: var(--tk-text);
 }
 
 .tk-topic-text span {
   display: block;
-  font-size: 11.5px;
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.25;
   color: var(--tk-text-sub);
 }
 
-/* Cột phải: Thẻ cộng đồng & danh sách bạn bè */
+/* Cột phải: Thẻ cộng đồng & danh sách bạn bè gọn đẹp vừa màn hình */
 .tk-card-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
+  gap: 5px;
+  font-size: 11px;
   font-weight: 800;
   color: #ffffff;
   background: #0d66d0;
-  padding: 4px 11px;
+  padding: 3px 10px;
   border-radius: 999px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .tk-community-banner {
   position: relative;
-  border-radius: 14px;
+  border-radius: 13px;
   border: 2px solid var(--tk-border);
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  height: 114px;
 }
 
 .tk-community-banner img {
@@ -595,15 +602,15 @@ img {
 .tk-contacts-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .tk-contact-row {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 6px 8px;
-  border-radius: 12px;
+  padding: 5px 8px;
+  border-radius: 11px;
   background: var(--tk-surface-soft);
   border: 1.5px solid var(--tk-border-inner);
   transition: border-color 0.16s ease, background-color 0.16s ease;
@@ -620,8 +627,8 @@ img {
 }
 
 .tk-avatar-status img {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--tk-border-strong);
