@@ -36,13 +36,15 @@ export function ReactionIcon({ type, size = 38 }) {
   );
 }
 
-// Nút Thích của bài viết: bấm lần 1 để thích, lần 2 để hủy; rê chuột để chọn 7 cảm xúc
-function ReactionButton({ currentReaction, onReact }) {
+// Nút Thích của bài viết: bấm lần 1 để thích, lần 2 để bỏ thích; rê chuột để chọn 7 cảm xúc
+function ReactionButton({ currentReaction, liked, likesCount, onReact }) {
   const [moKhay, setMoKhay] = useState(false);
   const [hieuUngNo, setHieuUngNo] = useState(false);
   const timerRef = useRef(null);
 
-  const camXucHienTai = REACTIONS.find((item) => item.id === currentReaction);
+  const camXucHienTai = liked
+    ? REACTIONS.find((item) => item.id === (currentReaction || 'like'))
+    : null;
 
   function khiReChuotVao() {
     clearTimeout(timerRef.current);
@@ -63,7 +65,8 @@ function ReactionButton({ currentReaction, onReact }) {
     clearTimeout(timerRef.current);
     setMoKhay(false);
     kichHoatHieuUng();
-    onReact(currentReaction || 'like');
+    // Nếu đang thích thì bỏ thích (toggle), chưa thích thì thích
+    onReact(liked ? null : 'like');
   }
 
   function chonCamXuc(reactionId) {
@@ -86,7 +89,7 @@ function ReactionButton({ currentReaction, onReact }) {
               key={item.id}
               type="button"
               className={`fb-react-item anim-${item.id} ${
-                currentReaction === item.id ? 'is-selected' : ''
+                camXucHienTai?.id === item.id ? 'is-selected' : ''
               }`}
               style={{ '--delay': `${idx * 32}ms` }}
               onClick={() => chonCamXuc(item.id)}
@@ -122,7 +125,14 @@ function ReactionButton({ currentReaction, onReact }) {
           )}
           {hieuUngNo && <span className="fb-burst-ring" />}
         </span>
-        <span>{camXucHienTai ? camXucHienTai.label : 'Thích'}</span>
+        <span>
+          {camXucHienTai
+            ? camXucHienTai.id === 'like'
+              ? 'Đã thích'
+              : camXucHienTai.label
+            : 'Thích'}
+          {typeof likesCount === 'number' ? ` (${likesCount})` : ''}
+        </span>
       </button>
     </div>
   );

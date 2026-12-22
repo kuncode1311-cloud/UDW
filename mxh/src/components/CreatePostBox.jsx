@@ -1,10 +1,10 @@
-import { Lock } from 'lucide-react';
+import { PenLine, X } from 'lucide-react';
 import { currentUser } from '../data/posts';
 
-// Thanh đăng bài ở trạng thái tạm khóa (chưa triển khai chức năng đăng bài)
-function CreatePostBox() {
+// Thanh mở / đóng Form đăng bài bằng toán tử ba ngôi (? :) — Buổi 7 Bài 2
+function CreatePostBox({ showForm, onToggleForm }) {
   return (
-    <div className="tk-composer-bar is-disabled" aria-disabled="true">
+    <div className="tk-composer-bar">
       <img
         src={currentUser.avatar}
         alt={currentUser.name}
@@ -14,19 +14,19 @@ function CreatePostBox() {
       <button
         type="button"
         className="tk-composer-input-btn"
-        disabled
-        title="Chức năng đăng bài chưa được mở"
+        onClick={onToggleForm}
       >
-        Trí ơi, bạn đang nghĩ gì thế? (Chưa mở đăng bài)
+        {showForm
+          ? 'Đang mở khung soạn bài viết mới...'
+          : 'Trí ơi, bạn đang nghĩ gì thế? Bấm để viết bài nhé!'}
       </button>
       <button
         type="button"
-        className="tk-composer-cta is-locked"
-        disabled
-        title="Chức năng đăng bài chưa được mở"
+        className={`tk-composer-cta ${showForm ? 'is-open' : ''}`}
+        onClick={onToggleForm}
       >
-        <Lock size={15} />
-        <span>Viết bài</span>
+        {showForm ? <X size={15} /> : <PenLine size={15} />}
+        <span>{showForm ? 'Đóng biểu mẫu' : 'Tạo bài viết'}</span>
       </button>
     </div>
   );

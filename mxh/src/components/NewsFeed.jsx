@@ -1,8 +1,15 @@
 import { useEffect } from 'react';
+import { Inbox, RotateCcw } from 'lucide-react';
 import PostCard from './PostCard';
 
-// Component danh sách bài viết (News Feed) chuẩn Buổi 5
-function NewsFeed({ posts, onLike, onLikeComment }) {
+// Component danh sách bài viết (News Feed) — Buổi 7 Bài 1: dùng if trước return
+function NewsFeed({
+  posts,
+  onLike,
+  onLikeComment,
+  hasActiveFilter = false,
+  onResetFilters,
+}) {
   // Log quan sát quá trình Render và Vòng đời (Mount / Unmount)
   console.log('Render NewsFeed');
 
@@ -13,17 +20,38 @@ function NewsFeed({ posts, onLike, onLikeComment }) {
     };
   }, []);
 
+  // Bài 1: Thông báo khi bảng tin trống bằng câu lệnh if trước return
   if (posts.length === 0) {
     return (
-      <section className="fb-feed-empty">
-        <h3>Không tìm thấy bài viết phù hợp</h3>
-        <p>Thử nhập từ khóa khác để tìm kiếm nhé.</p>
+      <section className="fb-feed-empty empty-feed">
+        <Inbox size={36} color="#0d66d0" style={{ margin: '0 auto 10px' }} />
+        <h3>
+          {hasActiveFilter
+            ? 'Không tìm thấy bài viết phù hợp'
+            : 'Chưa có bài viết nào. Hãy đăng bài đầu tiên!'}
+        </h3>
+        <p>
+          {hasActiveFilter
+            ? 'Thử đổi chủ đề, bỏ lọc bài đã thích hoặc xóa từ khóa tìm kiếm nhé.'
+            : 'Nhấn nút "Tạo bài viết" ở phía trên để chia sẻ bài viết đầu tiên.'}
+        </p>
+        {hasActiveFilter && onResetFilters && (
+          <button
+            type="button"
+            className="tk-primary-btn"
+            style={{ marginTop: 12 }}
+            onClick={onResetFilters}
+          >
+            <RotateCcw size={15} />
+            <span>Xóa bộ lọc</span>
+          </button>
+        )}
       </section>
     );
   }
 
   return (
-    <section className="fb-newsfeed" aria-label="Bảng tin">
+    <section className="fb-newsfeed news-feed" aria-label="Bảng tin">
       {posts.map((post) => (
         <PostCard
           key={post.id}

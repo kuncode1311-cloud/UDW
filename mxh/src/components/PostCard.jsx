@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe, MessageCircle, SendHorizontal, Users } from 'lucide-react';
+import { Globe, MessageCircle, SendHorizontal, Tag, Users } from 'lucide-react';
 import { currentUser } from '../data/posts';
 import { countAllComments } from '../utils/commentHelpers';
 import PostMedia from './PostMedia';
@@ -20,14 +20,22 @@ function hienThiNoiDung(text) {
   );
 }
 
-// Component thẻ bài viết (tái sử dụng bằng map, bấm Bình luận để xem các bình luận mẫu)
+// Component thẻ bài viết — Buổi 7: Xem thêm/Thu gọn (Bài 3) & Trạng thái Like (Bài 5B)
 function PostCard({ post, onLike, onLikeComment }) {
-  // Log quan sát Rendering theo yêu cầu Buổi 5
+  // Log quan sát Rendering
   console.log('Render PostCard:', post.id);
 
   const [moBinhLuan, setMoBinhLuan] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [daHienThi, setDaHienThi] = useState(false);
   const cardRef = useRef(null);
+
+  // Bài 3: Kiểm tra bài viết dài (> 120 ký tự) để hiển thị nút Xem thêm / Thu gọn
+  const isLongPost = post.content.length > 120;
+  const noiDungHienThi =
+    expanded || !isLongPost
+      ? post.content
+      : post.content.slice(0, 120) + '...';
 
   // Hiệu ứng trượt nhẹ khi cuộn bài viết vào khung nhìn
   useEffect(() => {
@@ -49,7 +57,7 @@ function PostCard({ post, onLike, onLikeComment }) {
   }, []);
 
   const tongBinhLuan = countAllComments(post.comments);
-  const camXucHienTai = post.userReaction || (post.liked ? 'like' : null);
+  const camXucHienTai = post.liked ? post.userReaction || 'like' : null;
 
   // Chọn tối đa 3 huy hiệu cảm xúc hiển thị trên thanh thống kê
   const danhSachIconThongKe = [];
@@ -67,7 +75,7 @@ function PostCard({ post, onLike, onLikeComment }) {
   return (
     <article
       ref={cardRef}
-      className={`fb-post-card tk-reveal ${daHienThi ? 'is-visible' : ''}`}
+      className={`fb-post-card post-card tk-reveal ${daHienThi ? 'is-visible' : ''}`}
     >
       {/* Đầu bài viết */}
       <div className="fb-post-header">
@@ -99,12 +107,29 @@ function PostCard({ post, onLike, onLikeComment }) {
           </div>
         </div>
 
-        {post.badge && <span className="fb-post-badge">{post.badge}</span>}
+        <div className="tk-post-badges">
+          {post.topic && (
+            <span className="tk-topic-badge">
+              <Tag size={11} />
+              <span>{post.topic}</span>
+            </span>
+          )}
+          {post.badge && <span className="fb-post-badge">{post.badge}</span>}
+        </div>
       </div>
 
-      {/* Nội dung chữ */}
+      {/* Nội dung chữ + nút Xem thêm / Thu gọn (Bài 3) */}
       <div className="fb-post-content">
-        <p>{hienThiNoiDung(post.content)}</p>
+        <p>{hienThiNoiDung(noiDungHienThi)}</p>
+        {isLongPost && (
+          <button
+            type="button"
+            className="tk-readmore-btn"
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? 'Thu gọn' : 'Xem thêm'}
+          </button>
+        )}
       </div>
 
       {/* Lưới hình ảnh bài viết */}
@@ -134,10 +159,12 @@ function PostCard({ post, onLike, onLikeComment }) {
         </button>
       </div>
 
-      {/* Thanh 2 nút: Cảm xúc (7 loại) & Xem/ẩn bình luận */}
+      {/* Thanh 2 nút: Thích/Đã thích (có toggle + 7 cảm xúc) & Xem/ẩn bình luận */}
       <div className="fb-post-actions">
         <ReactionButton
           currentReaction={camXucHienTai}
+          liked={post.liked}
+          likesCount={post.likes}
           onReact={(reactionId) => onLike(post.id, reactionId)}
         />
 
@@ -151,7 +178,7 @@ function PostCard({ post, onLike, onLikeComment }) {
         </button>
       </div>
 
-      {/* Khu vực xem bình luận mẫu + ô nhập bình luận tạm khóa (disabled) */}
+      {/* Khu vực xem bình luận mẫu + ô nhập bình luận tạm khóa */}
       {moBinhLuan && (
         <div className="fb-comment-section">
           {post.comments.length > 0 ? (
@@ -166,7 +193,9 @@ function PostCard({ post, onLike, onLikeComment }) {
               ))}
             </div>
           ) : (
-            <p className="fb-comment-empty">Chưa có bình luận nào cho bài viết này.</p>
+            <p className="fb-comment-empty">
+              Chưa có bình luận nào cho bài viết này.
+            </p>
           )}
 
           <div

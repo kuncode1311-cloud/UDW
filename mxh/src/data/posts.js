@@ -92,12 +92,17 @@ export const samplePhotoPresets = [
   { label: 'Ghép giao diện', url: './images/chibi-components.jpg' },
 ];
 
+// Danh sách chủ đề bài viết (dùng cho Form đăng bài và Bộ lọc chủ đề)
+export const POST_TOPICS = ['Học tập', 'Công nghệ', 'Chia sẻ', 'Sự kiện'];
+
 // 5 bài viết mẫu ban đầu với bộ ảnh chibi 3D chủ đề môn Ứng dụng Web
+// (Có cả bài dài > 120 ký tự và bài ngắn <= 120 ký tự để kiểm tra Xem thêm / Thu gọn)
 export const initialPosts = [
   {
     id: 1,
     author: 'Nguyễn Minh Anh',
     avatar: './images/chibi-avatar-minhanh.jpg',
+    topic: 'Học tập',
     badge: 'Lớp Ứng dụng Web',
     time: '08:30',
     privacy: 'public',
@@ -149,12 +154,13 @@ export const initialPosts = [
     id: 2,
     author: 'Trần Quốc Bảo',
     avatar: './images/chibi-avatar-quocbao.jpg',
+    topic: 'Công nghệ',
     badge: 'Nhóm Thiết kế',
     time: '09:15',
     privacy: 'public',
     feeling: 'đang cảm thấy sáng tạo ✨',
     content:
-      'Vừa làm ly cà phê sữa đá vừa cùng bạn phác thảo bố cục trang web. Phối màu đậm rõ và bo góc gọn gàng nhìn hiện đại hơn hẳn luôn! #ThietKeUI #CaPheSang #UngDungWeb',
+      'Vừa làm ly cà phê sữa đá vừa cùng bạn phác thảo bố cục trang web bằng React và Vite. Phối màu đậm rõ, chia component gọn gàng nhìn hiện đại hơn hẳn luôn! #ThietKeUI #CongNghe #UngDungWeb',
     images: ['./images/chibi-ui-design.jpg', './images/chibi-web-desk.jpg'],
     likes: 7,
     liked: false,
@@ -188,12 +194,13 @@ export const initialPosts = [
     id: 3,
     author: 'Lê Hoài Nam',
     avatar: './images/chibi-avatar-hoainam.jpg',
+    topic: 'Công nghệ',
     badge: 'Nhóm Đồ án',
     time: '10:00',
     privacy: 'friends',
     feeling: 'đang rất tâm đắc 💡',
     content:
-      'Chia nhỏ từng khối giao diện rồi ghép lại như trò chơi xếp hình giúp làm web nhanh và gọn hơn rất nhiều. Mỗi bạn phụ trách một phần là xong ngay! #HocWeb #LamViecNhom',
+      'Chia nhỏ từng component rồi ghép lại giúp code React dễ đọc và bảo trì nhanh hơn hẳn! #HocWeb #React',
     images: ['./images/chibi-components.jpg'],
     likes: 2,
     liked: false,
@@ -204,12 +211,13 @@ export const initialPosts = [
     id: 4,
     author: 'Phạm Thu Hà',
     avatar: './images/chibi-avatar-thuha.jpg',
+    topic: 'Học tập',
     badge: 'Nhóm Học tập',
     time: '11:20',
     privacy: 'public',
     feeling: 'đang cảm thấy biết ơn 🥰',
     content:
-      'Một buổi học nhóm môn Ứng dụng Web thật năng suất cùng các thành viên siêu dễ thương! Cảm ơn mọi người đã cùng nhau góp ý và hoàn thành sản phẩm đúng hạn. #HocNhom #DongDoi #ThanhXuan',
+      'Một buổi học nhóm môn Ứng dụng Web thật năng suất cùng các thành viên siêu dễ thương! Cảm ơn mọi người đã cùng nhau góp ý, kiểm thử từng chức năng và hoàn thành sản phẩm đúng hạn. #HocNhom #DongDoi #ThanhXuan',
     images: [
       './images/chibi-team-project.jpg',
       './images/chibi-components.jpg',
@@ -236,12 +244,13 @@ export const initialPosts = [
     id: 5,
     author: 'Võ Gia Huy',
     avatar: './images/chibi-avatar-giahuy.jpg',
+    topic: 'Chia sẻ',
     badge: 'Lớp Ứng dụng Web',
     time: '13:45',
     privacy: 'public',
     feeling: 'đang hào hứng 🔥',
     content:
-      'Chào mừng mọi người đến với Trikun Social! Cùng chia sẻ những khoảnh khắc học tập vui vẻ, thả cảm xúc và trò chuyện cùng bạn bè trong lớp mỗi ngày nhé. #TrikunSocial #KetNoi',
+      'Chào mừng mọi người đến với Trikun Social! Cùng chia sẻ khoảnh khắc học tập vui vẻ mỗi ngày nhé. #TrikunSocial',
     images: ['./images/chibi-community.jpg'],
     likes: 3,
     liked: false,
