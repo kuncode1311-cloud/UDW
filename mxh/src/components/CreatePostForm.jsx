@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Globe,
   ImagePlus,
+  Loader2,
   Send,
   Smile,
   Tag,
@@ -19,8 +20,13 @@ const CAM_XUC_GOI_Y = [
   { id: 'tam-dac', emoji: '💡', label: 'Tâm đắc', text: 'đang rất tâm đắc 💡' },
 ];
 
-// Form tạo bài viết dạng Popup Modal kiểu Facebook (có Validation — Buổi 6 & 7)
-function CreatePostForm({ onAddPost, onClose }) {
+// Form tạo bài viết dạng Popup Modal kiểu Facebook (Buổi 6, 7 & 8: Validation + async POST)
+function CreatePostForm({
+  onAddPost,
+  onClose,
+  sending = false,
+  sendError = '',
+}) {
   const [author, setAuthor] = useState(currentUser.name);
   const [topic, setTopic] = useState(POST_TOPICS[0]);
   const [privacy, setPrivacy] = useState('public');
@@ -29,10 +35,10 @@ function CreatePostForm({ onAddPost, onClose }) {
   const [selectedImage, setSelectedImage] = useState('');
   const [error, setError] = useState('');
 
-  // Đóng popup khi bấm phím Esc và khóa cuộn nền phía sau
+  // Đóng popup khi bấm phím Esc (không đóng khi đang gửi POST) và khóa cuộn nền phía sau
   useEffect(() => {
     function khiNhanPhim(e) {
-      if (e.key === 'Escape' && onClose) {
+      if (e.key === 'Escape' && onClose && !sending) {
         onClose();
       }
     }
@@ -45,62 +51,60 @@ function CreatePostForm({ onAddPost, onClose }) {
       document.body.style.overflow = oldOverflow;
       window.removeEventListener('keydown', khiNhanPhim);
     };
-  }, [onClose]);
+  }, [onClose, sending]);
 
-  // Xử lý gửi form đăng bài
-  function handleSubmit(e) {
+  // Xử lý gửi form đăng bài (async — Buổi 8 Bài 3 & Nâng cao B)
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (sending) return;
 
-    const tenTacGia = author.trim();
-    const noiDung = content.trim();
+    const cleanAuthor = author.trim();
+    const cleanContent = content.trim();
 
-    // Kiểm tra hợp lệ (Validation)
-    if (!tenTacGia) {
+    // Kiểm tra hợp lệ (Validation — Buổi 6)
+    if (!cleanAuthor) {
       setError('Vui lòng nhập tên người đăng bài.');
       return;
     }
 
-    if (!noiDung) {
+    if (!cleanContent) {
       setError('Nội dung bài viết không được để trống.');
       return;
     }
 
-    if (noiDung.length < 5) {
+    if (cleanContent.length < 5) {
       setError('Nội dung bài viết cần ít nhất 5 ký tự.');
       return;
     }
+
+    setError('');
 
     // Lấy giờ hiện tại dạng HH:MM
     const now = new Date();
     const gio = String(now.getHours()).padStart(2, '0');
     const phut = String(now.getMinutes()).padStart(2, '0');
 
-    // Tạo đối tượng bài viết mới
-    const newPost = {
-      id: Date.now(),
-      author: tenTacGia,
+    // Gọi callback async; nếu POST lỗi thì giữ nguyên nội dung Form để người dùng thử lại
+    const isSuccess = await onAddPost({
+      author: cleanAuthor,
       avatar: currentUser.avatar,
       topic,
       badge: 'Thành viên mới đăng',
       time: `${gio}:${phut}`,
       privacy,
       feeling,
-      content: noiDung,
+      content: cleanContent,
       images: selectedImage ? [selectedImage] : [],
-      likes: 0,
-      liked: false,
-      userReaction: null,
-      comments: [],
-    };
+    });
 
-    onAddPost(newPost);
-
-    // Xóa trắng form và đóng popup sau khi đăng thành công
-    setContent('');
-    setFeeling('');
-    setSelectedImage('');
-    setError('');
-    if (onClose) onClose();
+    // Chỉ xóa trắng form và đóng popup sau khi gửi POST thành công (Bài nâng cao B)
+    if (isSuccess !== false) {
+      setContent('');
+      setFeeling('');
+      setSelectedImage('');
+      setError('');
+      if (onClose) onClose();
+    }
   }
 
   const doDaiNoiDung = content.trim().length;
@@ -112,7 +116,7 @@ function CreatePostForm({ onAddPost, onClose }) {
       aria-modal="true"
       aria-labelledby="tk-create-post-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget && onClose) onClose();
+        if (e.target === e.currentTarget && onClose && !sending) onClose();
       }}
     >
       <form
@@ -128,6 +132,7 @@ function CreatePostForm({ onAddPost, onClose }) {
               type="button"
               className="tk-modal-close"
               onClick={onClose}
+              disabled={sending}
               aria-label="Đóng biểu mẫu"
             >
               <X size={18} />
@@ -151,6 +156,7 @@ function CreatePostForm({ onAddPost, onClose }) {
                   type="text"
                   className="tk-modal-author-input"
                   value={author}
+                  disabled={sending}
                   onChange={(e) => {
                     setAuthor(e.target.value);
                     if (error) setError('');
@@ -167,6 +173,7 @@ function CreatePostForm({ onAddPost, onClose }) {
                 <button
                   type="button"
                   className="tk-privacy-toggle"
+                  disabled={sending}
                   onClick={() =>
                     setPrivacy((prev) =>
                       prev === 'public' ? 'friends' : 'public'
@@ -201,6 +208,7 @@ function CreatePostForm({ onAddPost, onClose }) {
               id="post-content"
               rows={4}
               value={content}
+              disabled={sending}
               onChange={(e) => {
                 setContent(e.target.value);
                 if (error) setError('');
@@ -225,6 +233,7 @@ function CreatePostForm({ onAddPost, onClose }) {
               <button
                 type="button"
                 className="tk-remove-photo-btn"
+                disabled={sending}
                 onClick={() => setSelectedImage('')}
                 aria-label="Gỡ ảnh"
                 title="Gỡ ảnh"
@@ -248,6 +257,7 @@ function CreatePostForm({ onAddPost, onClose }) {
                     <button
                       key={item}
                       type="button"
+                      disabled={sending}
                       className={`tk-select-pill ${isActive ? 'is-active' : ''}`}
                       onClick={() => setTopic(item)}
                     >
@@ -270,6 +280,7 @@ function CreatePostForm({ onAddPost, onClose }) {
                     <button
                       key={item.id}
                       type="button"
+                      disabled={sending}
                       className={`tk-mood-pill ${isActive ? 'is-active' : ''}`}
                       onClick={() => setFeeling(isActive ? '' : item.text)}
                     >
@@ -293,6 +304,7 @@ function CreatePostForm({ onAddPost, onClose }) {
                     <button
                       key={preset.url}
                       type="button"
+                      disabled={sending}
                       className={`tk-photo-chip ${isActive ? 'is-active' : ''}`}
                       onClick={() => setSelectedImage(isActive ? '' : preset.url)}
                     >
@@ -305,19 +317,40 @@ function CreatePostForm({ onAddPost, onClose }) {
             </div>
           </div>
 
-          {/* Thông báo lỗi Validation bằng toán tử && */}
-          {error && (
+          {/* Trạng thái đang gửi bài viết lên REST API */}
+          {sending && (
+            <p className="tk-form-status" role="status">
+              <Loader2 size={15} className="tk-spin" />
+              <span>Đang gửi bài viết...</span>
+            </p>
+          )}
+
+          {/* Thông báo lỗi Validation hoặc lỗi POST API */}
+          {(error || sendError) && (
             <p className="tk-form-error" role="alert">
-              ⚠️ {error}
+              ⚠️ {error || sendError}
             </p>
           )}
         </div>
 
         {/* Chân popup với nút Đăng bài toàn chiều ngang kiểu Facebook */}
         <div className="tk-modal-footer">
-          <button type="submit" className="tk-submit-post-btn is-full">
-            <Send size={16} />
-            <span>Đăng bài viết</span>
+          <button
+            type="submit"
+            className="tk-submit-post-btn is-full"
+            disabled={sending}
+          >
+            {sending ? (
+              <>
+                <Loader2 size={16} className="tk-spin" />
+                <span>Đang gửi bài viết...</span>
+              </>
+            ) : (
+              <>
+                <Send size={16} />
+                <span>Đăng bài viết</span>
+              </>
+            )}
           </button>
         </div>
       </form>

@@ -3064,3 +3064,126 @@ img {
   padding: 11px 20px;
   font-size: 15px;
 }
+
+
+/* ==========================================================================
+   BUỔI 8: REST API — TẢI LẠI TỪ API, LOADING/ERROR & THỐNG KÊ NGUỒN BÀI VIẾT
+   ========================================================================== */
+@keyframes tkSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tk-spin {
+  animation: tkSpin 0.85s linear infinite;
+}
+
+.tk-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-reload-api-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: var(--tk-primary-soft);
+  border: 2px solid var(--tk-border-strong);
+  color: var(--tk-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tk-reload-api-btn:hover:not(:disabled) {
+  background: #d6e9ff;
+  border-color: var(--tk-primary);
+}
+
+.tk-reload-api-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.tk-source-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: -2px;
+}
+
+.tk-source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1.5px solid var(--tk-border);
+  background: var(--tk-surface);
+  color: var(--tk-text-sub);
+  box-shadow: 0 2px 0 #d5e2f2;
+}
+
+.tk-source-pill.is-local {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.tk-source-pill.is-api {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.tk-api-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 2px solid var(--tk-border);
+}
+
+.tk-api-banner.is-loading {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.tk-api-banner.is-error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.tk-form-status {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  color: #1e40af;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.tk-submit-post-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
