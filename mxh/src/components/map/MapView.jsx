@@ -8,6 +8,15 @@ import { MapPinOff } from 'lucide-react';
 // Tọa độ mặc định trung tâm TP.HCM theo chuẩn Mapbox: [longitude, latitude] (kinh độ trước, vĩ độ sau)
 const HCM = [106.7009, 10.7769];
 
+// Gọi Mapbox Reverse Geocoding API để đổi tọa độ [lng, lat] thành tên địa điểm tiếng Việt
+async function reverseGeocode(lng, lat, token, signal) {
+  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${encodeURIComponent(token)}&language=vi&limit=1`;
+  const response = await fetch(url, { signal });
+  if (!response.ok) return '';
+  const data = await response.json();
+  return data.features?.[0]?.place_name || '';
+}
+
 // Component bản đồ Mapbox dùng chung cho Bảng tin, Form đăng bài, Hồ sơ cá nhân và Footer
 // Sử dụng useRef lưu DOM/đối tượng Mapbox và useEffect khởi tạo 1 lần + cleanup map.remove() khi ẩn
 function MapView({
@@ -24,6 +33,7 @@ function MapView({
   const mapRef = useRef(null);
   const markerRef = useRef(null);
   const callbackRef = useRef(onLocationChange);
+  const geocodeAbortRef = useRef(null);
 
   const rawToken = import.meta.env.VITE_MAPBOX_TOKEN?.trim() || '';
   const hasValidToken =
@@ -66,6 +76,9 @@ function MapView({
     // Bài 4: Gắn MapboxGeocoder SAU khi đã tạo biến marker để tránh lỗi tham chiếu
     let geocoder = null;
     function handleGeocoderResult(event) {
+      if (geocodeAbortRef.current) {
+        geocodeAbortRef.current.abort();
+      }
       const [lng, lat] = event.result.center;
       const placeName = event.result.place_name || '';
       marker.setLngLat([lng, lat]);
@@ -77,26 +90,66 @@ function MapView({
         accessToken: rawToken,
         mapboxgl,
         marker: false,
+        language: 'vi',
         placeholder: 'Tìm địa điểm tại TP.HCM...',
       });
       map.addControl(geocoder, 'top-left');
       geocoder.on('result', handleGeocoderResult);
     }
 
-    // Bài 1: Khi người dùng click lên bản đồ -> di chuyển Marker & trả tọa độ lên App
-    function selectPoint(event) {
+    // Bài 1 + Nâng cao: Click lên bản đồ -> di chuyển Marker & tự tra tên địa điểm bằng Reverse Geocoding
+    async function selectPoint(event) {
       if (!interactive) return;
       const { lng, lat } = event.lngLat;
       marker.setLngLat([lng, lat]);
-      callbackRef.current?.({ lng, lat, placeName: '' });
+
+      if (geocodeAbortRef.current) {
+        geocodeAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      geocodeAbortRef.current = controller;
+
+      // Cập nhật ngay tọa độ để phản hồi tức thì
+      callbackRef.current?.({
+        lng,
+        lat,
+        placeName: 'Đang xác định tên địa điểm...',
+      });
+
+      try {
+        const placeName = await reverseGeocode(
+          lng,
+          lat,
+          rawToken,
+          controller.signal
+        );
+        if (!controller.signal.aborted) {
+          callbackRef.current?.({
+            lng,
+            lat,
+            placeName: placeName || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          });
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          callbackRef.current?.({
+            lng,
+            lat,
+            placeName: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          });
+        }
+      }
     }
 
     if (interactive) {
       map.on('click', selectPoint);
     }
 
-    // Cleanup bắt buộc: gỡ sự kiện, xóa marker và gọi map.remove() để tránh rò rỉ bộ nhớ / chồng bản đồ
+    // Cleanup bắt buộc: hủy request geocode, gỡ sự kiện, xóa marker và gọi map.remove()
     return () => {
+      if (geocodeAbortRef.current) {
+        geocodeAbortRef.current.abort();
+      }
       if (interactive) {
         map.off('click', selectPoint);
       }
