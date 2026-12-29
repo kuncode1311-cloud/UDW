@@ -5041,3 +5041,146 @@ img {
   margin: 4px 6px;
   background: #e6eef8;
 }
+
+/* ==========================================================================
+   BỘ CHỌN ẢNH TRỰC QUAN 1-CLICK (CHỌN NHIỀU ẢNH + ĐÁNH SỐ THỨ TỰ + KÉO THẢ)
+   ========================================================================== */
+.tk-photo-picker-zone {
+  padding: 10px;
+  border-radius: 13px;
+  background: #f8fbff;
+  border: 1.5px dashed #c8dcf4;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.tk-photo-picker-zone.is-dragging {
+  border-color: var(--tk-primary);
+  background: #e8f2ff;
+}
+
+.tk-photo-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--tk-primary);
+  color: #ffffff;
+}
+
+.tk-photo-hint-inline {
+  font-size: 11.5px;
+  color: var(--tk-text-muted);
+}
+
+.tk-visual-photo-grid {
+  margin-top: 4px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tk-visual-photo-tile {
+  position: relative;
+  padding: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #d5e2f2;
+  background: #ffffff;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tk-visual-photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.tk-visual-photo-tile:hover:not(:disabled) {
+  border-color: var(--tk-primary);
+  transform: translateY(-2px);
+}
+
+.tk-visual-photo-tile:hover:not(:disabled) img {
+  transform: scale(1.06);
+}
+
+.tk-visual-photo-tile.is-selected {
+  border-color: var(--tk-primary);
+  box-shadow: 0 0 0 2.5px rgba(13, 102, 208, 0.22);
+}
+
+.tk-visual-photo-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 4px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(9, 25, 52, 0.8));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tk-visual-photo-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--tk-text-sub);
+  border: 1.5px solid #cbdcf2;
+}
+
+.tk-visual-photo-badge.is-selected {
+  background: var(--tk-primary);
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(13, 102, 208, 0.4);
+}
+
+.tk-visual-upload-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 11px;
+  aspect-ratio: 1 / 1;
+  border: 2px dashed #93c5fd;
+  background: #eff6ff;
+  color: var(--tk-primary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.tk-visual-upload-tile:hover {
+  background: #dbeafe;
+  border-color: var(--tk-primary);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 520px) {
+  .tk-visual-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
