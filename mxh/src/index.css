@@ -4747,3 +4747,148 @@ img {
   height: 100%;
   object-fit: cover;
 }
+
+/* ==========================================================================
+   PHÓNG TO BẢN ĐỒ DẠNG POPUP RỘNG (Dùng chung cho mọi MapView)
+   ========================================================================== */
+.tk-map-shell {
+  position: relative;
+  width: 100%;
+}
+
+.tk-map-frame {
+  position: relative;
+  width: 100%;
+}
+
+.tk-map-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.tk-map-expand-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 30px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tk-text);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid #cbdcf2;
+  box-shadow: 0 4px 14px rgba(9, 32, 68, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.tk-map-expand-btn:hover {
+  background: var(--tk-primary);
+  border-color: var(--tk-primary);
+  color: #ffffff;
+}
+
+/* Chế độ Popup mở rộng toàn màn hình nhẹ nhàng, dễ quan sát */
+.tk-map-shell.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(9, 25, 52, 0.62);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: tkDropIn 0.16s ease;
+}
+
+.tk-map-shell.is-expanded .tk-map-frame {
+  width: min(94vw, 1140px);
+  height: min(86vh, 740px);
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1.5px solid #c5daf5;
+  box-shadow: 0 24px 60px rgba(9, 25, 52, 0.42);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-map-expanded-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #f8fbff, #eef5ff);
+  border-bottom: 1.5px solid #d5e2f2;
+}
+
+.tk-map-expanded-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--tk-primary);
+}
+
+.tk-map-expanded-title strong {
+  display: block;
+  font-size: 15px;
+  color: var(--tk-text);
+}
+
+.tk-map-expanded-title span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--tk-text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tk-map-close-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #ffffff;
+  color: var(--tk-text);
+  border: 1.5px solid #cbdcf2;
+  flex-shrink: 0;
+}
+
+.tk-map-close-expand:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.tk-map-shell.is-expanded .tk-map-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
+.tk-map-shell.is-expanded .map-container {
+  height: 100%;
+  border-radius: 0;
+  border: none;
+}
+
+@media (max-width: 600px) {
+  .tk-map-shell.is-expanded {
+    padding: 10px;
+  }
+
+  .tk-map-shell.is-expanded .tk-map-frame {
+    width: 100%;
+    height: 88vh;
+    border-radius: 16px;
+  }
+}

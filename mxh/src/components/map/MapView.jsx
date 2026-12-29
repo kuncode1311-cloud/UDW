@@ -1,16 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import MapboxGeocoder from '@mapbox/mapbox-gl-geocoder';
 import '@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css';
-import { MapPinOff } from 'lucide-react';
+import { MapPin, MapPinOff, Maximize2, Minimize2, X } from 'lucide-react';
 import { reverseGeocode } from '../../utils/mapHelpers';
 
 // Tọa độ mặc định trung tâm TP.HCM theo chuẩn Mapbox: [longitude, latitude] (kinh độ trước, vĩ độ sau)
 const HCM = [106.7009, 10.7769];
 
 // Component bản đồ Mapbox dùng chung cho Bảng tin, Form đăng bài, Hồ sơ cá nhân và Footer
-// Sử dụng useRef lưu DOM/đối tượng Mapbox và useEffect khởi tạo 1 lần + cleanup map.remove() khi ẩn
+// Hỗ trợ: NavigationControl (+/-/la bàn), GeolocateControl (GPS), FullscreenControl và nút Phóng to dạng Popup rộng
 function MapView({
   onLocationChange,
   selectedLocation = null,
@@ -21,6 +21,7 @@ function MapView({
   compact = false,
   ariaLabel = 'Bản đồ chọn vị trí',
 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
@@ -56,8 +57,9 @@ function MapView({
     });
     mapRef.current = map;
 
-    // Thêm cụm nút phóng to / thu nhỏ / la bàn
+    // Thêm cụm nút phóng to / thu nhỏ / la bàn và toàn màn hình
     map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    map.addControl(new mapboxgl.FullscreenControl(), 'top-right');
 
     // Tạo Marker đánh dấu vị trí hiện tại
     const marker = new mapboxgl.Marker({ color: '#e63946' })
@@ -184,7 +186,7 @@ function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasValidToken, rawToken, showGeocoder, interactive]);
 
-  // Đồng bộ vị trí Marker khi tọa độ thay đổi từ bên ngoài (ví dụ: bấm xem vị trí của bài viết)
+  // Đồng bộ vị trí Marker khi tọa độ thay đổi từ bên ngoài
   useEffect(() => {
     if (
       !mapRef.current ||
@@ -204,6 +206,30 @@ function MapView({
       essential: true,
     });
   }, [selectedLocation, zoom]);
+
+  // Gọi map.resize() khi bật/tắt chế độ Popup mở rộng & hỗ trợ phím Esc để thu gọn
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      mapRef.current?.resize();
+    }, 60);
+
+    if (!isExpanded) {
+      return () => clearTimeout(timer);
+    }
+
+    function handleEsc(e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setIsExpanded(false);
+      }
+    }
+
+    window.addEventListener('keydown', handleEsc, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleEsc, true);
+    };
+  }, [isExpanded]);
 
   // Khi chưa cấu hình token -> thông báo rõ ràng, các phần khác của ứng dụng vẫn chạy bình thường
   if (!hasValidToken) {
@@ -227,10 +253,61 @@ function MapView({
 
   return (
     <div
-      ref={containerRef}
-      className={`map-container ${compact ? 'is-compact' : ''}`}
-      aria-label={ariaLabel}
-    />
+      className={`tk-map-shell ${isExpanded ? 'is-expanded' : ''}`}
+      onClick={(e) => {
+        if (isExpanded && e.target === e.currentTarget) {
+          setIsExpanded(false);
+        }
+      }}
+    >
+      <div className="tk-map-frame">
+        {/* Thanh đầu popup chỉ hiện khi đang phóng to bản đồ */}
+        {isExpanded && (
+          <div className="tk-map-expanded-head">
+            <div className="tk-map-expanded-title">
+              <MapPin size={16} />
+              <div>
+                <strong>{ariaLabel}</strong>
+                {selectedLocation && (
+                  <span>
+                    {selectedLocation.placeName ||
+                      `${selectedLocation.lat.toFixed(5)}, ${selectedLocation.lng.toFixed(5)}`}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="tk-map-close-expand"
+              onClick={() => setIsExpanded(false)}
+              title="Thu gọn bản đồ (Esc)"
+            >
+              <X size={16} />
+              <span>Đóng</span>
+            </button>
+          </div>
+        )}
+
+        <div className="tk-map-canvas-wrap">
+          <div
+            ref={containerRef}
+            className={`map-container ${compact && !isExpanded ? 'is-compact' : ''}`}
+            aria-label={ariaLabel}
+          />
+
+          {/* Nút Phóng to / Thu gọn popup bản đồ luôn dễ bấm */}
+          <button
+            type="button"
+            className="tk-map-expand-btn"
+            onClick={() => setIsExpanded((v) => !v)}
+            title={isExpanded ? 'Thu gọn bản đồ' : 'Mở rộng bản đồ to hơn'}
+          >
+            {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            <span>{isExpanded ? 'Thu gọn' : 'Phóng to'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
