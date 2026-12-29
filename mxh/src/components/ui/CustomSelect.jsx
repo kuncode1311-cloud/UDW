@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
-// Component Select-Option tùy chỉnh hỗ trợ hiển thị Avatar, Ảnh thu nhỏ, Icon và Emoji
-// Dễ tái sử dụng cho: Chọn người đăng, Chủ đề, Cảm xúc, Ảnh minh họa
+// Component Select-Option thông minh: tự lật lên trên nếu gần đáy khung + hỗ trợ Avatar, Ảnh, Icon, Emoji
 function CustomSelect({
   options = [],
   value,
@@ -13,6 +12,7 @@ function CustomSelect({
   ariaLabel = 'Chọn mục',
 }) {
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
   const wrapRef = useRef(null);
 
   const selectedOption = options.find((opt) => opt.value === value) || null;
@@ -41,6 +41,26 @@ function CustomSelect({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [open]);
+
+  // Tính khoảng trống trên/dưới để tự động mở lên trên khi ở sát đáy popup
+  function handleToggle() {
+    if (disabled) return;
+    if (!open && wrapRef.current) {
+      const rect = wrapRef.current.getBoundingClientRect();
+      const scrollParent = wrapRef.current.closest('.tk-modal-body');
+      const containerBottom = scrollParent
+        ? scrollParent.getBoundingClientRect().bottom
+        : window.innerHeight;
+      const containerTop = scrollParent
+        ? scrollParent.getBoundingClientRect().top
+        : 0;
+
+      const spaceBelow = containerBottom - rect.bottom;
+      const spaceAbove = rect.top - containerTop;
+      setOpenUp(spaceBelow < 210 && spaceAbove > spaceBelow);
+    }
+    setOpen((v) => !v);
+  }
 
   function renderVisual(opt) {
     if (!opt) return null;
@@ -81,7 +101,7 @@ function CustomSelect({
   return (
     <div
       ref={wrapRef}
-      className={`tk-cselect ${open ? 'is-open' : ''} ${compact ? 'is-compact' : ''}`}
+      className={`tk-cselect ${open ? 'is-open' : ''} ${openUp ? 'is-up' : ''} ${compact ? 'is-compact' : ''}`}
     >
       <button
         type="button"
@@ -90,7 +110,7 @@ function CustomSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        onClick={() => !disabled && setOpen((v) => !v)}
+        onClick={handleToggle}
       >
         <span className="tk-cselect-value">
           {selectedOption ? (
@@ -111,7 +131,11 @@ function CustomSelect({
       </button>
 
       {open && (
-        <div className="tk-cselect-menu" role="listbox" aria-label={ariaLabel}>
+        <div
+          className={`tk-cselect-menu ${openUp ? 'is-up' : ''}`}
+          role="listbox"
+          aria-label={ariaLabel}
+        >
           {options.map((opt) => {
             const isSelected = opt.value === value;
             return (

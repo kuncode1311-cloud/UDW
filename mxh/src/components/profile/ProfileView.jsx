@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
-  GraduationCap,
   MapPin,
   PenSquare,
   Sparkles,
@@ -90,21 +89,14 @@ function ProfileView({
                   </span>
                 )}
               </div>
-              <p className="tk-profile-hero-role">
-                {user.role} · {user.className}
-              </p>
+              <p className="tk-profile-hero-role">{user.role}</p>
             </div>
           </div>
 
           <p className="tk-profile-hero-bio">{user.bio}</p>
 
-          {/* Thông tin cơ bản: Lớp học & Địa chỉ có nút mở bản đồ Mapbox */}
+          {/* Địa chỉ cá nhân kèm nút mở bản đồ Mapbox */}
           <div className="tk-profile-info-pills">
-            <span className="tk-profile-info-chip">
-              <GraduationCap size={14} />
-              <span>{user.className}</span>
-            </span>
-
             <button
               type="button"
               className={`tk-profile-info-chip is-interactive ${

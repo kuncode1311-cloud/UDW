@@ -2,17 +2,23 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowUp,
+  BookOpen,
+  CalendarDays,
   Cloud,
+  Cpu,
   Eye,
   EyeOff,
   Filter,
   HardDrive,
   Heart,
+  Layers,
   Loader2,
   Map as MapIcon,
   MapPin,
+  MessageCircleHeart,
   RefreshCw,
   RotateCcw,
+  Tag,
 } from 'lucide-react';
 import Header from './components/Header';
 import LeftSidebar from './components/LeftSidebar';
@@ -24,6 +30,7 @@ import NewsFeed from './components/NewsFeed';
 import Footer from './components/Footer';
 import MapView from './components/map/MapView';
 import ProfileView from './components/profile/ProfileView';
+import CustomSelect from './components/ui/CustomSelect';
 import { initialPosts, POST_TOPICS } from './data/posts';
 import { CURRENT_USER_ID, findUserById, USERS } from './data/users';
 import { getPosts, sendPost } from './services/postService';
@@ -38,6 +45,23 @@ import {
 } from './utils/postHelpers';
 
 const STORAGE_KEY = 'trikun_social_posts_v6';
+
+// Biểu tượng & màu cho bộ lọc chủ đề CustomSelect ở thanh lọc bảng tin
+const FILTER_TOPIC_VISUALS = {
+  'Học tập': { icon: BookOpen, color: '#0d66d0', bg: '#e8f1ff' },
+  'Công nghệ': { icon: Cpu, color: '#6366f1', bg: '#eef2ff' },
+  'Chia sẻ': { icon: MessageCircleHeart, color: '#e11d48', bg: '#fff1f2' },
+  'Sự kiện': { icon: CalendarDays, color: '#d97706', bg: '#fef3c7' },
+};
+
+const FILTER_TOPIC_OPTIONS = [
+  { value: 'Tất cả', label: 'Tất cả', icon: Layers, color: '#0d66d0', bg: '#e8f1ff' },
+  ...POST_TOPICS.map((topic) => ({
+    value: topic,
+    label: topic,
+    ...(FILTER_TOPIC_VISUALS[topic] || { icon: Tag, color: '#0d66d0', bg: '#e8f1ff' }),
+  })),
+];
 
 // Đọc danh sách bài viết cục bộ đã lưu trong localStorage (nếu chưa có thì dùng 5 bài mẫu)
 function layBaiVietTuStorage() {
@@ -575,26 +599,22 @@ function App() {
                 </section>
               )}
 
-              {/* Bộ lọc chủ đề, Chỉ xem bài đã thích, Nút Xóa bộ lọc */}
+              {/* Bộ lọc chủ đề (CustomSelect có icon), Chỉ xem bài đã thích, Nút Xóa bộ lọc */}
               <div className="tk-filter-bar">
                 <div className="tk-filter-group">
-                  <label htmlFor="topic-filter" className="tk-filter-label">
+                  <span className="tk-filter-label">
                     <Filter size={15} />
                     <span>Chủ đề:</span>
-                  </label>
-                  <select
-                    id="topic-filter"
-                    className="tk-topic-select"
-                    value={selectedTopic}
-                    onChange={(e) => setSelectedTopic(e.target.value)}
-                  >
-                    <option value="Tất cả">Tất cả</option>
-                    {POST_TOPICS.map((topic) => (
-                      <option key={topic} value={topic}>
-                        {topic}
-                      </option>
-                    ))}
-                  </select>
+                  </span>
+                  <div className="tk-filter-cselect-wrap">
+                    <CustomSelect
+                      options={FILTER_TOPIC_OPTIONS}
+                      value={selectedTopic}
+                      onChange={setSelectedTopic}
+                      compact
+                      ariaLabel="Lọc bài viết theo chủ đề"
+                    />
+                  </div>
                 </div>
 
                 <label

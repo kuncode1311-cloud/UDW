@@ -91,7 +91,10 @@ function MapView({
         mapboxgl,
         marker: false,
         language: 'vi',
-        placeholder: 'Tìm địa điểm tại TP.HCM...',
+        countries: 'vn',
+        proximity: { longitude: HCM[0], latitude: HCM[1] },
+        limit: 5,
+        placeholder: 'Tìm địa điểm tại Việt Nam...',
       });
       map.addControl(geocoder, 'top-left');
       geocoder.on('result', handleGeocoderResult);

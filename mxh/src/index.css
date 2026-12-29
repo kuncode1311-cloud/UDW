@@ -4461,3 +4461,173 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   THANH CUỘN HIỆN ĐẠI + DROPDOWN TỰ LẬT + MAPBOX GEOCODER CHUẨN UI TRIKUN
+   ========================================================================== */
+
+/* 1. Thanh cuộn mảnh, bo tròn, mờ tinh tế cho toàn bộ modal, dropdown và sidebar */
+.tk-modal-body,
+.tk-cselect-menu,
+.tk-sidebar-left,
+.tk-sidebar-right {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(13, 102, 208, 0.22) transparent;
+}
+
+.tk-modal-body::-webkit-scrollbar,
+.tk-cselect-menu::-webkit-scrollbar,
+.tk-sidebar-left::-webkit-scrollbar,
+.tk-sidebar-right::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tk-modal-body::-webkit-scrollbar-track,
+.tk-cselect-menu::-webkit-scrollbar-track,
+.tk-sidebar-left::-webkit-scrollbar-track,
+.tk-sidebar-right::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+
+.tk-modal-body::-webkit-scrollbar-thumb,
+.tk-cselect-menu::-webkit-scrollbar-thumb,
+.tk-sidebar-left::-webkit-scrollbar-thumb,
+.tk-sidebar-right::-webkit-scrollbar-thumb {
+  background: rgba(13, 102, 208, 0.2);
+  border-radius: 999px;
+}
+
+.tk-modal-body::-webkit-scrollbar-thumb:hover,
+.tk-cselect-menu::-webkit-scrollbar-thumb:hover,
+.tk-sidebar-left::-webkit-scrollbar-thumb:hover,
+.tk-sidebar-right::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 102, 208, 0.42);
+}
+
+/* 2. Custom Select tự lật lên trên mượt mà khi gần đáy modal */
+.tk-cselect-menu {
+  animation: tkDropIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tk-cselect-menu.is-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  box-shadow: 0 -12px 30px -6px rgba(9, 32, 68, 0.22);
+  animation: tkDropUp 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tkDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tkDropUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 3. Làm đẹp ô tìm kiếm Mapbox Geocoder & danh sách gợi ý địa điểm */
+.mapboxgl-ctrl-geocoder {
+  min-width: 240px !important;
+  max-width: 310px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #cbdcf2 !important;
+  box-shadow: 0 8px 22px -6px rgba(9, 32, 68, 0.22) !important;
+  font-family: var(--tk-font-body) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(8px);
+}
+
+.mapboxgl-ctrl-geocoder--input {
+  height: 38px !important;
+  padding: 6px 34px 6px 36px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--tk-text) !important;
+  font-family: var(--tk-font-body) !important;
+}
+
+.mapboxgl-ctrl-geocoder--input:focus {
+  outline: none !important;
+}
+
+.mapboxgl-ctrl-geocoder--icon-search {
+  top: 9px !important;
+  left: 10px !important;
+  fill: var(--tk-primary) !important;
+}
+
+.mapboxgl-ctrl-geocoder--button {
+  background: transparent !important;
+  top: 4px !important;
+  right: 4px !important;
+}
+
+.mapboxgl-ctrl-geocoder .suggestions {
+  margin-top: 6px !important;
+  padding: 5px !important;
+  border-radius: 13px !important;
+  border: 1.5px solid #c5daf5 !important;
+  box-shadow: 0 14px 32px -6px rgba(9, 32, 68, 0.24) !important;
+  overflow: hidden !important;
+}
+
+.mapboxgl-ctrl-geocoder .suggestions > li > a {
+  padding: 8px 10px !important;
+  border-radius: 9px !important;
+  transition: background-color 0.14s ease;
+}
+
+.mapboxgl-ctrl-geocoder .suggestions > .active > a,
+.mapboxgl-ctrl-geocoder .suggestions > li > a:hover {
+  background-color: #eaf3ff !important;
+  color: var(--tk-primary-dark) !important;
+}
+
+.mapboxgl-ctrl-geocoder--suggestion-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--tk-text) !important;
+}
+
+.mapboxgl-ctrl-geocoder--suggestion-address {
+  font-size: 11.5px !important;
+  color: var(--tk-text-muted) !important;
+}
+
+.mapboxgl-ctrl-geocoder--powered-by {
+  font-size: 10.5px !important;
+  padding: 4px 8px !important;
+  opacity: 0.7;
+}
+
+.mapboxgl-ctrl-group {
+  border-radius: 12px !important;
+  border: 1.5px solid #cbdcf2 !important;
+  box-shadow: 0 6px 18px -6px rgba(9, 32, 68, 0.18) !important;
+  overflow: hidden;
+}
+
+/* Độ rộng gọn đẹp cho CustomSelect lọc chủ đề trên thanh filter */
+.tk-filter-cselect-wrap {
+  min-width: 175px;
+}
+
+.tk-filter-bar {
+  position: relative;
+  z-index: 12;
+}

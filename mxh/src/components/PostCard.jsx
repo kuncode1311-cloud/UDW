@@ -157,7 +157,9 @@ function PostCard({
               <span>{post.topic}</span>
             </span>
           )}
-          {post.badge && <span className="fb-post-badge">{post.badge}</span>}
+          {String(post.id).startsWith('api-') && (
+            <span className="fb-post-badge">Từ API</span>
+          )}
         </div>
       </div>
 
