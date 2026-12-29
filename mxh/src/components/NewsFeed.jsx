@@ -7,12 +7,14 @@ function NewsFeed({
   posts,
   onLike,
   onLikeComment,
+  onSelectAuthor,
+  onFocusLocation,
+  highlightedPostId = null,
   hasActiveFilter = false,
   onResetFilters,
+  emptyTitle = '',
+  emptyDesc = '',
 }) {
-  // Log quan sát quá trình Render và Vòng đời (Mount / Unmount)
-  console.log('Render NewsFeed');
-
   useEffect(() => {
     console.log('NewsFeed: effect setup');
     return () => {
@@ -20,20 +22,22 @@ function NewsFeed({
     };
   }, []);
 
-  // Bài 1: Thông báo khi bảng tin trống bằng câu lệnh if trước return
+  // Bài 1 (Buổi 7): Thông báo khi bảng tin trống bằng câu lệnh if trước return
   if (posts.length === 0) {
     return (
       <section className="fb-feed-empty empty-feed">
         <Inbox size={36} color="#0d66d0" style={{ margin: '0 auto 10px' }} />
         <h3>
-          {hasActiveFilter
-            ? 'Không tìm thấy bài viết phù hợp'
-            : 'Chưa có bài viết nào. Hãy đăng bài đầu tiên!'}
+          {emptyTitle ||
+            (hasActiveFilter
+              ? 'Không tìm thấy bài viết phù hợp'
+              : 'Chưa có bài viết nào. Hãy đăng bài đầu tiên!')}
         </h3>
         <p>
-          {hasActiveFilter
-            ? 'Thử đổi chủ đề, bỏ lọc bài đã thích hoặc xóa từ khóa tìm kiếm nhé.'
-            : 'Nhấn nút "Tạo bài viết" ở phía trên để chia sẻ bài viết đầu tiên.'}
+          {emptyDesc ||
+            (hasActiveFilter
+              ? 'Thử đổi chủ đề, bỏ lọc bài đã thích hoặc xóa từ khóa tìm kiếm nhé.'
+              : 'Nhấn nút "Tạo bài viết" ở phía trên để chia sẻ bài viết đầu tiên.')}
         </p>
         {hasActiveFilter && onResetFilters && (
           <button
@@ -58,6 +62,9 @@ function NewsFeed({
           post={post}
           onLike={onLike}
           onLikeComment={onLikeComment}
+          onSelectAuthor={onSelectAuthor}
+          onFocusLocation={onFocusLocation}
+          isHighlighted={highlightedPostId === post.id}
         />
       ))}
     </section>

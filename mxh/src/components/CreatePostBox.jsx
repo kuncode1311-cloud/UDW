@@ -2,12 +2,14 @@ import { PenLine, X } from 'lucide-react';
 import { currentUser } from '../data/posts';
 
 // Thanh mở / đóng Form đăng bài bằng toán tử ba ngôi (? :) — Buổi 7 Bài 2
-function CreatePostBox({ showForm, onToggleForm }) {
+function CreatePostBox({ activeUser = currentUser, showForm, onToggleForm }) {
+  const tenGoi = activeUser.name.split(' ').slice(-1)[0];
+
   return (
     <div className="tk-composer-bar">
       <img
-        src={currentUser.avatar}
-        alt={currentUser.name}
+        src={activeUser.avatar}
+        alt={activeUser.name}
         className="fb-post-avatar"
         decoding="async"
       />
@@ -18,7 +20,7 @@ function CreatePostBox({ showForm, onToggleForm }) {
       >
         {showForm
           ? 'Đang mở khung soạn bài viết mới...'
-          : 'Trí ơi, bạn đang nghĩ gì thế? Bấm để viết bài nhé!'}
+          : `${tenGoi} ơi, bạn đang nghĩ gì thế? Bấm để viết bài nhé!`}
       </button>
       <button
         type="button"

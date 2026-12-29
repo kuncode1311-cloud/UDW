@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { CheckCircle2, MessageSquarePlus, Send } from 'lucide-react';
+import {
+  CheckCircle2,
+  MapPin,
+  MessageSquarePlus,
+  Send,
+} from 'lucide-react';
+import MapView from './map/MapView';
 
-// Chân trang: thương hiệu Trikun, thông tin sinh viên và form Góp ý nhanh (Buổi 6)
+// Chân trang: thương hiệu Trikun, bản đồ Mapbox vị trí lớp học và form Góp ý nhanh (Buổi 6 & 9)
 function Footer() {
   const [moGopY, setMoGopY] = useState(false);
+  const [moBanDoFooter, setMoBanDoFooter] = useState(false);
   const [noiDungGopY, setNoiDungGopY] = useState('');
   const [loiGopY, setLoiGopY] = useState('');
   const [daGui, setDaGui] = useState(false);
@@ -27,19 +34,47 @@ function Footer() {
         MSSV: <strong>501240045</strong>
       </p>
 
-      {/* Nút ẩn/hiện hộp góp ý */}
-      <button
-        type="button"
-        className="tk-footer-feedback-toggle"
-        onClick={() => {
-          setMoGopY((v) => !v);
-          setDaGui(false);
-          setLoiGopY('');
-        }}
-      >
-        <MessageSquarePlus size={14} />
-        <span>{moGopY ? 'Đóng góp ý' : 'Gửi góp ý cho Trikun'}</span>
-      </button>
+      {/* Cụm nút hành động gọn gàng: Bản đồ Mapbox & Form Góp ý */}
+      <div className="tk-footer-actions">
+        <button
+          type="button"
+          className={`tk-footer-map-toggle ${moBanDoFooter ? 'is-active' : ''}`}
+          onClick={() => setMoBanDoFooter((v) => !v)}
+        >
+          <MapPin size={14} />
+          <span>{moBanDoFooter ? 'Ẩn bản đồ' : 'Vị trí Mapbox'}</span>
+        </button>
+
+        <button
+          type="button"
+          className="tk-footer-feedback-toggle"
+          onClick={() => {
+            setMoGopY((v) => !v);
+            setDaGui(false);
+            setLoiGopY('');
+          }}
+        >
+          <MessageSquarePlus size={14} />
+          <span>{moGopY ? 'Đóng góp ý' : 'Gửi góp ý'}</span>
+        </button>
+      </div>
+
+      {/* Bản đồ Mapbox thu gọn ở Footer (render có điều kiện để tiết kiệm tải bản đồ) */}
+      {moBanDoFooter && (
+        <div className="tk-footer-map-wrap">
+          <p className="tk-footer-map-label">
+            <MapPin size={12} />
+            <span>TP. Hồ Chí Minh · Mapbox GL JS</span>
+          </p>
+          <MapView
+            zoom={12}
+            showGeocoder={false}
+            interactive={false}
+            compact
+            ariaLabel="Bản đồ vị trí Trikun Social ở chân trang"
+          />
+        </div>
+      )}
 
       {/* Form góp ý hiển thị có điều kiện */}
       {moGopY && (

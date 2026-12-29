@@ -1,9 +1,16 @@
 import { Search, X } from 'lucide-react';
-import { currentUser } from '../data/posts';
+import { currentUser } from '../data/users';
 import trikunLogo from '../assets/trikun-logo.svg';
 
-// Thanh đầu trang: Logo Trikun - Ô tìm kiếm trực tiếp - Thẻ sinh viên
-function Header({ tuKhoa, onDoiTuKhoa, scrollProgress }) {
+// Thanh đầu trang: Logo Trikun (về Bảng tin) - Ô tìm kiếm trực tiếp - Thẻ tài khoản đang chọn
+function Header({
+  activeUser = currentUser,
+  tuKhoa,
+  onDoiTuKhoa,
+  scrollProgress,
+  onGoHome,
+  onOpenMyProfile,
+}) {
   return (
     <header className="tk-header">
       {/* Thanh tiến trình cuộn trang ở mép dưới Header */}
@@ -13,20 +20,25 @@ function Header({ tuKhoa, onDoiTuKhoa, scrollProgress }) {
       />
 
       <div className="tk-header-inner">
-        {/* Logo thương hiệu Trikun */}
-        <a href="#top" className="tk-brand" title="Về đầu trang Trikun Social">
+        {/* Logo thương hiệu Trikun: bấm để về Bảng tin chung */}
+        <button
+          type="button"
+          className="tk-brand"
+          onClick={onGoHome}
+          title="Về Bảng tin Trikun Social"
+        >
           <img
             src={trikunLogo}
             alt="Logo Trikun"
             className="tk-logo-svg"
-            width="46"
-            height="46"
+            width="44"
+            height="44"
           />
           <div className="tk-brand-copy">
             <span className="tk-brand-name">TRIKUN</span>
             <span className="tk-brand-sub">SOCIAL</span>
           </div>
-        </a>
+        </button>
 
         {/* Ô tìm kiếm bài viết theo từ khóa */}
         <div className="tk-search-box">
@@ -35,7 +47,7 @@ function Header({ tuKhoa, onDoiTuKhoa, scrollProgress }) {
             type="text"
             value={tuKhoa}
             onChange={(e) => onDoiTuKhoa(e.target.value)}
-            placeholder="Tìm bài viết hoặc tên bạn bè trên Trikun..."
+            placeholder="Tìm bài viết, địa điểm hoặc tên bạn bè..."
             aria-label="Tìm kiếm bài viết"
           />
           {tuKhoa && (
@@ -50,15 +62,20 @@ function Header({ tuKhoa, onDoiTuKhoa, scrollProgress }) {
           )}
         </div>
 
-        {/* Thẻ hồ sơ sinh viên */}
+        {/* Thẻ tài khoản đang chọn: bấm để mở trang cá nhân */}
         <div className="tk-header-user">
-          <div className="tk-user-chip">
-            <img src={currentUser.avatar} alt={currentUser.name} />
+          <button
+            type="button"
+            className="tk-user-chip"
+            onClick={onOpenMyProfile}
+            title={`Mở trang cá nhân của ${activeUser.name}`}
+          >
+            <img src={activeUser.avatar} alt={activeUser.name} />
             <div className="tk-user-chip-text">
-              <strong>{currentUser.name}</strong>
-              <span>{currentUser.role}</span>
+              <strong>{activeUser.name}</strong>
+              <span>{activeUser.role}</span>
             </div>
-          </div>
+          </button>
         </div>
       </div>
     </header>

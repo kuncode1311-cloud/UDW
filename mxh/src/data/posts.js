@@ -1,10 +1,7 @@
-// Thông tin sinh viên đang đăng nhập
-export const currentUser = {
-  id: 'u-tri',
-  name: 'Lê Minh Trí',
-  role: 'MSSV: 501240045',
-  avatar: './images/chibi-avatar-tri.jpg',
-};
+import { currentUser, onlineContacts } from './users';
+
+// Xuất lại để các component cũ vẫn hoạt động ổn định
+export { currentUser, onlineContacts };
 
 // Danh sách 5 tin nổi bật (Story chibi môn Ứng dụng Web)
 export const initialStories = [
@@ -45,45 +42,6 @@ export const initialStories = [
   },
 ];
 
-// Danh sách bạn bè lớp học ở cột phải
-export const onlineContacts = [
-  {
-    id: 'c-1',
-    name: 'Nguyễn Minh Anh',
-    status: 'Đang hoạt động',
-    avatar: './images/chibi-avatar-minhanh.jpg',
-    online: true,
-  },
-  {
-    id: 'c-2',
-    name: 'Trần Quốc Bảo',
-    status: 'Đang hoạt động',
-    avatar: './images/chibi-avatar-quocbao.jpg',
-    online: true,
-  },
-  {
-    id: 'c-3',
-    name: 'Lê Hoài Nam',
-    status: 'Đang hoạt động',
-    avatar: './images/chibi-avatar-hoainam.jpg',
-    online: true,
-  },
-  {
-    id: 'c-4',
-    name: 'Phạm Thu Hà',
-    status: 'Đang hoạt động',
-    avatar: './images/chibi-avatar-thuha.jpg',
-    online: true,
-  },
-  {
-    id: 'c-5',
-    name: 'Võ Gia Huy',
-    status: 'Hoạt động 6 phút trước',
-    avatar: './images/chibi-avatar-giahuy.jpg',
-    online: false,
-  },
-];
-
 // Ảnh chibi gợi ý nhanh khi tạo bài viết mới
 export const samplePhotoPresets = [
   { label: 'Góc học Web', url: './images/chibi-web-desk.jpg' },
@@ -95,8 +53,7 @@ export const samplePhotoPresets = [
 // Danh sách chủ đề bài viết (dùng cho Form đăng bài và Bộ lọc chủ đề)
 export const POST_TOPICS = ['Học tập', 'Công nghệ', 'Chia sẻ', 'Sự kiện'];
 
-// 5 bài viết mẫu ban đầu với bộ ảnh chibi 3D chủ đề môn Ứng dụng Web
-// (Có cả bài dài > 120 ký tự và bài ngắn <= 120 ký tự để kiểm tra Xem thêm / Thu gọn)
+// 5 bài viết mẫu ban đầu (có bài gắn sẵn vị trí Mapbox và bài không gắn để dễ kiểm chứng)
 export const initialPosts = [
   {
     id: 1,
@@ -107,6 +64,11 @@ export const initialPosts = [
     time: '08:30',
     privacy: 'public',
     feeling: 'đang cảm thấy hào hứng 🚀',
+    location: {
+      lng: 106.6889,
+      lat: 10.7844,
+      placeName: 'Hồ Con Rùa, Quận 3, TP.HCM',
+    },
     content:
       'Sáng nay trời mát mẻ quá, ngồi hoàn thiện xong giao diện mạng xã hội Trikun Social của môn Ứng dụng Web mà thấy ưng ý ghê! Chúc cả nhà một ngày học tập thật nhiều cảm hứng nhé. #TrikunSocial #UngDungWeb #SinhVien',
     images: ['./images/chibi-web-desk.jpg'],
@@ -159,6 +121,11 @@ export const initialPosts = [
     time: '09:15',
     privacy: 'public',
     feeling: 'đang cảm thấy sáng tạo ✨',
+    location: {
+      lng: 106.6822,
+      lat: 10.7626,
+      placeName: 'Đường Nguyễn Văn Cừ, Quận 5, TP.HCM',
+    },
     content:
       'Vừa làm ly cà phê sữa đá vừa cùng bạn phác thảo bố cục trang web bằng React và Vite. Phối màu đậm rõ, chia component gọn gàng nhìn hiện đại hơn hẳn luôn! #ThietKeUI #CongNghe #UngDungWeb',
     images: ['./images/chibi-ui-design.jpg', './images/chibi-web-desk.jpg'],
@@ -216,6 +183,11 @@ export const initialPosts = [
     time: '11:20',
     privacy: 'public',
     feeling: 'đang cảm thấy biết ơn 🥰',
+    location: {
+      lng: 106.6678,
+      lat: 10.7731,
+      placeName: 'Khu vực Đại học Bách Khoa, Quận 10, TP.HCM',
+    },
     content:
       'Một buổi học nhóm môn Ứng dụng Web thật năng suất cùng các thành viên siêu dễ thương! Cảm ơn mọi người đã cùng nhau góp ý, kiểm thử từng chức năng và hoàn thành sản phẩm đúng hạn. #HocNhom #DongDoi #ThanhXuan',
     images: [

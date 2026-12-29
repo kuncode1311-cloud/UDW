@@ -1,39 +1,95 @@
 import { useEffect, useState } from 'react';
 import {
+  BookOpen,
+  CalendarDays,
+  Cpu,
   Globe,
+  ImageOff,
   ImagePlus,
   Loader2,
+  MapPin,
+  MessageCircleHeart,
   Send,
   Smile,
   Tag,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
 import { currentUser, POST_TOPICS, samplePhotoPresets } from '../data/posts';
+import { USERS } from '../data/users';
+import { formatCoords } from '../utils/postHelpers';
+import MapView from './map/MapView';
+import CustomSelect from './ui/CustomSelect';
 
-// Danh sách cảm xúc gợi ý nhanh dạng thẻ bấm đẹp mắt
-const CAM_XUC_GOI_Y = [
-  { id: 'hao-hung', emoji: '🚀', label: 'Hào hứng', text: 'đang cảm thấy hào hứng 🚀' },
-  { id: 'hoc-bai', emoji: '📚', label: 'Chăm chỉ', text: 'đang chăm chỉ học bài 📚' },
-  { id: 'sang-tao', emoji: '✨', label: 'Sáng tạo', text: 'đang cảm thấy sáng tạo ✨' },
-  { id: 'vui-ve', emoji: '😄', label: 'Vui vẻ', text: 'đang rất vui vẻ 😄' },
-  { id: 'tam-dac', emoji: '💡', label: 'Tâm đắc', text: 'đang rất tâm đắc 💡' },
+// Cấu hình icon & màu cho từng chủ đề trong Select-Option
+const TOPIC_VISUALS = {
+  'Học tập': { icon: BookOpen, color: '#0d66d0', bg: '#e8f1ff' },
+  'Công nghệ': { icon: Cpu, color: '#6366f1', bg: '#eef2ff' },
+  'Chia sẻ': { icon: MessageCircleHeart, color: '#e11d48', bg: '#fff1f2' },
+  'Sự kiện': { icon: CalendarDays, color: '#d97706', bg: '#fef3c7' },
+};
+
+// Danh sách cảm xúc cho Select-Option kèm emoji
+const CAM_XUC_OPTIONS = [
+  { value: '', label: 'Không chọn cảm xúc', icon: Smile, color: '#64748b', bg: '#f1f5f9' },
+  { value: 'đang cảm thấy hào hứng 🚀', label: 'Hào hứng', emoji: '🚀' },
+  { value: 'đang chăm chỉ học bài 📚', label: 'Chăm chỉ', emoji: '📚' },
+  { value: 'đang cảm thấy sáng tạo ✨', label: 'Sáng tạo', emoji: '✨' },
+  { value: 'đang rất vui vẻ 😄', label: 'Vui vẻ', emoji: '😄' },
+  { value: 'đang rất tâm đắc 💡', label: 'Tâm đắc', emoji: '💡' },
 ];
 
-// Form tạo bài viết dạng Popup Modal kiểu Facebook (Buổi 6, 7 & 8: Validation + async POST)
+// Form tạo bài viết dạng Popup Modal (Buổi 6 Validation + Buổi 8 async POST + Buổi 9 Mapbox + Custom Select)
 function CreatePostForm({
   onAddPost,
   onClose,
   sending = false,
   sendError = '',
+  initialLocation = null,
+  defaultUser = null,
 }) {
-  const [author, setAuthor] = useState(currentUser.name);
+  const initialUser = defaultUser || currentUser;
+  const [selectedUser, setSelectedUser] = useState(initialUser);
+  const [author, setAuthor] = useState(initialUser.name);
   const [topic, setTopic] = useState(POST_TOPICS[0]);
   const [privacy, setPrivacy] = useState('public');
   const [feeling, setFeeling] = useState('');
   const [content, setContent] = useState('');
   const [selectedImage, setSelectedImage] = useState('');
+  const [location, setLocation] = useState(initialLocation);
+  const [showMapPicker, setShowMapPicker] = useState(false);
   const [error, setError] = useState('');
+
+  // Chuẩn bị dữ liệu cho 4 Custom Select (có sẵn avatar / icon / thumbnail)
+  const userOptions = USERS.map((member) => ({
+    value: member.id,
+    label: member.name,
+    subLabel: member.role,
+    avatar: member.avatar,
+  }));
+
+  const topicOptions = POST_TOPICS.map((item) => ({
+    value: item,
+    label: item,
+    ...(TOPIC_VISUALS[item] || { icon: Tag, color: '#0d66d0', bg: '#e8f1ff' }),
+  }));
+
+  const photoOptions = [
+    {
+      value: '',
+      label: 'Không đính kèm ảnh',
+      icon: ImageOff,
+      color: '#64748b',
+      bg: '#f1f5f9',
+    },
+    ...samplePhotoPresets.map((preset) => ({
+      value: preset.url,
+      label: preset.label,
+      avatar: preset.url,
+      thumbShape: 'rounded',
+    })),
+  ];
 
   // Đóng popup khi bấm phím Esc (không đóng khi đang gửi POST) và khóa cuộn nền phía sau
   useEffect(() => {
@@ -53,7 +109,7 @@ function CreatePostForm({
     };
   }, [onClose, sending]);
 
-  // Xử lý gửi form đăng bài (async — Buổi 8 Bài 3 & Nâng cao B)
+  // Xử lý gửi form đăng bài (async — Buổi 8 Bài 3 & Nâng cao B + Buổi 9 location)
   async function handleSubmit(e) {
     e.preventDefault();
     if (sending) return;
@@ -63,7 +119,7 @@ function CreatePostForm({
 
     // Kiểm tra hợp lệ (Validation — Buổi 6)
     if (!cleanAuthor) {
-      setError('Vui lòng nhập tên người đăng bài.');
+      setError('Vui lòng chọn người đăng bài.');
       return;
     }
 
@@ -79,29 +135,29 @@ function CreatePostForm({
 
     setError('');
 
-    // Lấy giờ hiện tại dạng HH:MM
     const now = new Date();
     const gio = String(now.getHours()).padStart(2, '0');
     const phut = String(now.getMinutes()).padStart(2, '0');
 
-    // Gọi callback async; nếu POST lỗi thì giữ nguyên nội dung Form để người dùng thử lại
     const isSuccess = await onAddPost({
       author: cleanAuthor,
-      avatar: currentUser.avatar,
+      avatar: selectedUser.avatar,
       topic,
-      badge: 'Thành viên mới đăng',
+      badge: selectedUser.role || 'Thành viên mới đăng',
       time: `${gio}:${phut}`,
       privacy,
       feeling,
+      location: location || null,
       content: cleanContent,
       images: selectedImage ? [selectedImage] : [],
     });
 
-    // Chỉ xóa trắng form và đóng popup sau khi gửi POST thành công (Bài nâng cao B)
     if (isSuccess !== false) {
       setContent('');
       setFeeling('');
       setSelectedImage('');
+      setLocation(null);
+      setShowMapPicker(false);
       setError('');
       if (onClose) onClose();
     }
@@ -119,12 +175,8 @@ function CreatePostForm({
         if (e.target === e.currentTarget && onClose && !sending) onClose();
       }}
     >
-      <form
-        className="tk-modal-dialog"
-        onSubmit={handleSubmit}
-        noValidate
-      >
-        {/* Tiêu đề popup chuẩn Facebook: căn giữa + nút đóng bên phải */}
+      <form className="tk-modal-dialog" onSubmit={handleSubmit} noValidate>
+        {/* Tiêu đề popup */}
         <div className="tk-modal-header">
           <h3 id="tk-create-post-title">Tạo bài viết</h3>
           {onClose && (
@@ -140,69 +192,51 @@ function CreatePostForm({
           )}
         </div>
 
-        {/* Nội dung cuộn gọn bên trong modal */}
+        {/* Nội dung form gọn gàng */}
         <div className="tk-modal-body">
-          {/* Thông tin người đăng + quyền riêng tư + cảm xúc đang chọn */}
-          <div className="tk-modal-user-row">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="tk-modal-avatar"
-            />
-            <div className="tk-modal-user-meta">
-              <div className="tk-modal-author-line">
-                <input
-                  id="post-author"
-                  type="text"
-                  className="tk-modal-author-input"
-                  value={author}
-                  disabled={sending}
-                  onChange={(e) => {
-                    setAuthor(e.target.value);
+          {/* Hàng chọn người đăng (Custom Select có Avatar + Vai trò) + Quyền riêng tư */}
+          <div className="tk-modal-top-author">
+            <div className="tk-author-select-col">
+              <CustomSelect
+                options={userOptions}
+                value={selectedUser.id}
+                disabled={sending}
+                ariaLabel="Chọn tài khoản người đăng"
+                onChange={(userId) => {
+                  const found = USERS.find((u) => u.id === userId);
+                  if (found) {
+                    setSelectedUser(found);
+                    setAuthor(found.name);
                     if (error) setError('');
-                  }}
-                  placeholder="Tên người đăng..."
-                  aria-label="Người đăng"
-                />
-                {feeling && (
-                  <span className="tk-modal-feeling-preview">— {feeling}</span>
-                )}
-              </div>
-
-              <div className="tk-modal-meta-pills">
-                <button
-                  type="button"
-                  className="tk-privacy-toggle"
-                  disabled={sending}
-                  onClick={() =>
-                    setPrivacy((prev) =>
-                      prev === 'public' ? 'friends' : 'public'
-                    )
                   }
-                  title="Bấm để đổi đối tượng xem bài"
-                >
-                  {privacy === 'public' ? (
-                    <>
-                      <Globe size={12} />
-                      <span>Công khai</span>
-                    </>
-                  ) : (
-                    <>
-                      <Users size={12} />
-                      <span>Bạn bè</span>
-                    </>
-                  )}
-                </button>
-
-                <span className="tk-topic-badge">
-                  <Tag size={11} />
-                  <span>{topic}</span>
-                </span>
-              </div>
+                }}
+              />
             </div>
+
+            <button
+              type="button"
+              className="tk-privacy-toggle is-tall"
+              disabled={sending}
+              onClick={() =>
+                setPrivacy((prev) => (prev === 'public' ? 'friends' : 'public'))
+              }
+              title="Bấm để đổi đối tượng xem bài"
+            >
+              {privacy === 'public' ? (
+                <>
+                  <Globe size={14} />
+                  <span>Công khai</span>
+                </>
+              ) : (
+                <>
+                  <Users size={14} />
+                  <span>Bạn bè</span>
+                </>
+              )}
+            </button>
           </div>
 
-          {/* Khung soạn nội dung lớn kiểu Facebook */}
+          {/* Khung soạn nội dung bài viết */}
           <div className="tk-modal-editor">
             <textarea
               id="post-content"
@@ -213,12 +247,15 @@ function CreatePostForm({
                 setContent(e.target.value);
                 if (error) setError('');
               }}
-              placeholder={`${author.trim() || 'Bạn'} ơi, bạn đang nghĩ gì thế?`}
+              placeholder={`${selectedUser.name} ơi, bạn đang nghĩ gì thế?`}
               autoFocus
             />
             <div className="tk-editor-foot">
               <span className="tk-char-count">{doDaiNoiDung} ký tự</span>
-              {doDaiNoiDung > 120 && (
+              {feeling && (
+                <span className="tk-long-post-hint">{feeling}</span>
+              )}
+              {!feeling && doDaiNoiDung > 120 && (
                 <span className="tk-long-post-hint">
                   Bài dài · Tự có nút Xem thêm
                 </span>
@@ -226,7 +263,7 @@ function CreatePostForm({
             </div>
           </div>
 
-          {/* Xem trước ảnh đã chọn (hiển thị có điều kiện bằng &&) */}
+          {/* Xem trước ảnh đã chọn */}
           {selectedImage && (
             <div className="tk-modal-photo-preview">
               <img src={selectedImage} alt="Ảnh đính kèm" />
@@ -243,77 +280,117 @@ function CreatePostForm({
             </div>
           )}
 
-          {/* Khối tùy chọn: Chủ đề, Cảm xúc, Ảnh minh họa */}
+          {/* Xem trước vị trí đã gắn */}
+          {location && (
+            <div className="tk-form-location-preview">
+              <div className="tk-form-location-info">
+                <MapPin size={15} />
+                <div>
+                  <strong>Vị trí đính kèm bài viết</strong>
+                  <span>
+                    {location.placeName
+                      ? `${location.placeName} (${formatCoords(location)})`
+                      : formatCoords(location)}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="tk-form-location-remove"
+                disabled={sending}
+                onClick={() => setLocation(null)}
+                title="Gỡ vị trí"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          )}
+
+          {/* Lưới 3 Custom Select gọn đẹp: Chủ đề, Cảm xúc, Ảnh minh họa + Vị trí Mapbox */}
           <div className="tk-modal-options-box">
-            <div className="tk-option-group">
-              <span className="tk-photo-label">
-                <Tag size={14} />
-                Chủ đề
-              </span>
-              <div className="tk-pill-selector" role="group" aria-label="Chọn chủ đề">
-                {POST_TOPICS.map((item) => {
-                  const isActive = topic === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      disabled={sending}
-                      className={`tk-select-pill ${isActive ? 'is-active' : ''}`}
-                      onClick={() => setTopic(item)}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
+            <div className="tk-select-grid">
+              <div className="tk-select-field">
+                <span className="tk-photo-label">
+                  <Tag size={13} />
+                  Chủ đề
+                </span>
+                <CustomSelect
+                  options={topicOptions}
+                  value={topic}
+                  onChange={setTopic}
+                  disabled={sending}
+                  compact
+                  ariaLabel="Chọn chủ đề bài viết"
+                />
+              </div>
+
+              <div className="tk-select-field">
+                <span className="tk-photo-label">
+                  <Smile size={13} />
+                  Cảm xúc
+                </span>
+                <CustomSelect
+                  options={CAM_XUC_OPTIONS}
+                  value={feeling}
+                  onChange={setFeeling}
+                  disabled={sending}
+                  compact
+                  ariaLabel="Chọn cảm xúc"
+                />
+              </div>
+
+              <div className="tk-select-field is-full">
+                <span className="tk-photo-label">
+                  <ImagePlus size={13} />
+                  Ảnh minh họa
+                </span>
+                <CustomSelect
+                  options={photoOptions}
+                  value={selectedImage}
+                  onChange={setSelectedImage}
+                  disabled={sending}
+                  compact
+                  ariaLabel="Chọn ảnh minh họa"
+                />
               </div>
             </div>
 
-            <div className="tk-option-group">
-              <span className="tk-photo-label">
-                <Smile size={14} />
-                Cảm xúc
-              </span>
-              <div className="tk-pill-selector" role="group" aria-label="Chọn cảm xúc">
-                {CAM_XUC_GOI_Y.map((item) => {
-                  const isActive = feeling === item.text;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      disabled={sending}
-                      className={`tk-mood-pill ${isActive ? 'is-active' : ''}`}
-                      onClick={() => setFeeling(isActive ? '' : item.text)}
-                    >
-                      <span className="tk-mood-emoji">{item.emoji}</span>
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
+            {/* Vị trí Mapbox */}
+            <div className="tk-option-group tk-option-divider">
+              <div className="tk-option-row-between">
+                <span className="tk-photo-label">
+                  <MapPin size={14} />
+                  Vị trí bài đăng (Mapbox)
+                </span>
+                <button
+                  type="button"
+                  disabled={sending}
+                  className={`tk-map-pick-toggle ${
+                    showMapPicker ? 'is-active' : ''
+                  }`}
+                  onClick={() => setShowMapPicker((v) => !v)}
+                >
+                  {showMapPicker
+                    ? 'Thu gọn bản đồ'
+                    : location
+                      ? 'Đổi vị trí trên bản đồ'
+                      : 'Chọn vị trí trên bản đồ'}
+                </button>
               </div>
-            </div>
 
-            <div className="tk-option-group">
-              <span className="tk-photo-label">
-                <ImagePlus size={14} />
-                Ảnh minh họa
-              </span>
-              <div className="tk-photo-presets">
-                {samplePhotoPresets.map((preset) => {
-                  const isActive = selectedImage === preset.url;
-                  return (
-                    <button
-                      key={preset.url}
-                      type="button"
-                      disabled={sending}
-                      className={`tk-photo-chip ${isActive ? 'is-active' : ''}`}
-                      onClick={() => setSelectedImage(isActive ? '' : preset.url)}
-                    >
-                      <img src={preset.url} alt={preset.label} />
-                      <span>{preset.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              {showMapPicker && (
+                <div className="tk-form-map-picker">
+                  <MapView
+                    selectedLocation={location}
+                    onLocationChange={(loc) => setLocation(loc)}
+                    compact
+                    ariaLabel="Bản đồ chọn vị trí cho bài đăng"
+                  />
+                  <p className="tk-form-map-hint">
+                    Nhấn lên bản đồ hoặc tìm địa điểm để gắn vị trí cho bài đăng.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -333,7 +410,7 @@ function CreatePostForm({
           )}
         </div>
 
-        {/* Chân popup với nút Đăng bài toàn chiều ngang kiểu Facebook */}
+        {/* Chân popup */}
         <div className="tk-modal-footer">
           <button
             type="submit"

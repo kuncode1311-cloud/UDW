@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe, MessageCircle, SendHorizontal, Tag, Users } from 'lucide-react';
-import { currentUser } from '../data/posts';
+import {
+  Globe,
+  MapPin,
+  MessageCircle,
+  SendHorizontal,
+  Tag,
+  Users,
+} from 'lucide-react';
+import { currentUser, findUserByName } from '../data/users';
 import { countAllComments } from '../utils/commentHelpers';
+import { formatCoords } from '../utils/postHelpers';
 import PostMedia from './PostMedia';
 import CommentItem from './CommentItem';
 import ReactionButton, { ReactionIcon } from './ReactionPicker';
@@ -20,22 +28,30 @@ function hienThiNoiDung(text) {
   );
 }
 
-// Component thẻ bài viết — Buổi 7: Xem thêm/Thu gọn (Bài 3) & Trạng thái Like (Bài 5B)
-function PostCard({ post, onLike, onLikeComment }) {
-  // Log quan sát Rendering
-  console.log('Render PostCard:', post.id);
-
+// Component thẻ bài viết — Buổi 7 (Xem thêm/Thu gọn, Like) & Buổi 9 (Hiển thị vị trí đính kèm + Mở hồ sơ tác giả)
+function PostCard({
+  post,
+  onLike,
+  onLikeComment,
+  onSelectAuthor,
+  onFocusLocation,
+  isHighlighted = false,
+}) {
   const [moBinhLuan, setMoBinhLuan] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [daHienThi, setDaHienThi] = useState(false);
   const cardRef = useRef(null);
 
-  // Bài 3: Kiểm tra bài viết dài (> 120 ký tự) để hiển thị nút Xem thêm / Thu gọn
+  // Bài 3 (Buổi 7): Kiểm tra bài viết dài (> 120 ký tự) để hiển thị nút Xem thêm / Thu gọn
   const isLongPost = post.content.length > 120;
   const noiDungHienThi =
     expanded || !isLongPost
       ? post.content
       : post.content.slice(0, 120) + '...';
+
+  // Kiểm tra tác giả bài viết có trang Home hồ sơ riêng hay không
+  const authorProfile = findUserByName(post.author);
+  const canOpenProfile = Boolean(authorProfile && onSelectAuthor);
 
   // Hiệu ứng trượt nhẹ khi cuộn bài viết vào khung nhìn
   useEffect(() => {
@@ -74,21 +90,48 @@ function PostCard({ post, onLike, onLikeComment }) {
 
   return (
     <article
+      id={`post-${post.id}`}
       ref={cardRef}
-      className={`fb-post-card post-card tk-reveal ${daHienThi ? 'is-visible' : ''}`}
+      className={`fb-post-card post-card tk-reveal ${
+        daHienThi ? 'is-visible' : ''
+      } ${isHighlighted ? 'is-highlighted' : ''}`}
     >
       {/* Đầu bài viết */}
       <div className="fb-post-header">
         <div className="fb-post-author-wrap">
-          <img
-            src={post.avatar}
-            alt={post.author}
-            className="fb-post-avatar"
-            decoding="async"
-          />
+          <button
+            type="button"
+            className={`tk-author-avatar-btn ${canOpenProfile ? 'is-clickable' : ''}`}
+            disabled={!canOpenProfile}
+            onClick={() => canOpenProfile && onSelectAuthor(authorProfile.id)}
+            title={
+              canOpenProfile
+                ? `Mở trang cá nhân của ${post.author}`
+                : undefined
+            }
+          >
+            <img
+              src={post.avatar}
+              alt={post.author}
+              className="fb-post-avatar"
+              decoding="async"
+            />
+          </button>
+
           <div className="fb-post-meta">
             <div className="fb-post-author-line">
-              <strong className="fb-post-author">{post.author}</strong>
+              {canOpenProfile ? (
+                <button
+                  type="button"
+                  className="fb-post-author tk-author-name-btn"
+                  onClick={() => onSelectAuthor(authorProfile.id)}
+                  title={`Xem hồ sơ của ${post.author}`}
+                >
+                  {post.author}
+                </button>
+              ) : (
+                <strong className="fb-post-author">{post.author}</strong>
+              )}
               {post.feeling && (
                 <span className="fb-post-feeling"> — {post.feeling}</span>
               )}
@@ -118,7 +161,7 @@ function PostCard({ post, onLike, onLikeComment }) {
         </div>
       </div>
 
-      {/* Nội dung chữ + nút Xem thêm / Thu gọn (Bài 3) */}
+      {/* Nội dung chữ + nút Xem thêm / Thu gọn (Buổi 7 - Bài 3) */}
       <div className="fb-post-content">
         <p>{hienThiNoiDung(noiDungHienThi)}</p>
         {isLongPost && (
@@ -131,6 +174,25 @@ function PostCard({ post, onLike, onLikeComment }) {
           </button>
         )}
       </div>
+
+      {/* Buổi 9 Mở rộng: Hiển thị dòng "Có vị trí đính kèm" khi bài viết có location */}
+      {post.location && (
+        <div className="tk-post-location-wrap">
+          <button
+            type="button"
+            className="tk-post-location-badge"
+            onClick={() => onFocusLocation?.(post.location)}
+            title="Bấm để xem vị trí này trên bản đồ Mapbox"
+          >
+            <MapPin size={14} />
+            <span className="tk-post-location-tag">Có vị trí đính kèm</span>
+            <span className="tk-post-location-sep">·</span>
+            <span className="tk-post-location-place">
+              {post.location.placeName || formatCoords(post.location)}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Lưới hình ảnh bài viết */}
       <PostMedia images={post.images} priority={post.id === 1} />

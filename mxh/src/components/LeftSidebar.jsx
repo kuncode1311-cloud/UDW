@@ -1,54 +1,44 @@
-import { BookOpen, GraduationCap, Heart, Sparkles } from 'lucide-react';
-import { currentUser } from '../data/posts';
+import { Flame, Heart, Hash, User } from 'lucide-react';
+import { currentUser } from '../data/users';
 import Footer from './Footer';
 
-// Cột bên trái: Thẻ hồ sơ sinh viên & thông tin không gian lớp học (hiển thị tĩnh, không nút giả)
-function LeftSidebar({ tongBaiViet, tongLuotThich, tongBinhLuan }) {
-  const theThongTin = [
-    {
-      title: 'Lớp Ứng dụng Web',
-      desc: 'Không gian chia sẻ học tập',
-      icon: GraduationCap,
-      color: '#0866ff',
-      bg: '#e8f1ff',
-    },
-    {
-      title: 'Góc Sáng Tạo UI/UX',
-      desc: 'Thiết kế giao diện hiện đại',
-      icon: Sparkles,
-      color: '#6366f1',
-      bg: '#eef2ff',
-    },
-    {
-      title: 'Nhật ký Sinh viên',
-      desc: 'Khoảnh khắc & kỷ niệm đẹp',
-      icon: BookOpen,
-      color: '#0891b2',
-      bg: '#ecfeff',
-    },
-    {
-      title: 'Kết nối Bạn bè',
-      desc: 'Tương tác cảm xúc tích cực',
-      icon: Heart,
-      color: '#e11d48',
-      bg: '#fff1f2',
-    },
-  ];
+// Cột bên trái: Hồ sơ tài khoản đang chọn + Navigator Bài nhiều lượt thích + Top chủ đề + Footer Mapbox
+function LeftSidebar({
+  activeUser = currentUser,
+  tongBaiViet,
+  tongLuotThich,
+  tongBinhLuan,
+  topLikedPosts = [],
+  topicStats = [],
+  selectedTopic = 'Tất cả',
+  activeProfileId = null,
+  onOpenMyProfile,
+  onSelectTopPost,
+  onSelectTopic,
+}) {
+  const isViewingMe = activeProfileId === activeUser.id;
 
   return (
     <aside className="tk-sidebar-left">
       <div className="tk-sidebar-stack">
-        {/* Thẻ hồ sơ cá nhân nổi bật */}
-        <div className="tk-profile-card">
+        {/* Thẻ hồ sơ tài khoản đang chọn: bấm vào để mở trang Home riêng */}
+        <div className={`tk-profile-card ${isViewingMe ? 'is-active' : ''}`}>
           <div className="tk-profile-cover" />
           <div className="tk-profile-body">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="tk-profile-avatar"
-            />
-            <strong className="tk-profile-name">{currentUser.name}</strong>
-            <span className="tk-profile-role">{currentUser.role}</span>
+            <button
+              type="button"
+              className="tk-profile-trigger"
+              onClick={onOpenMyProfile}
+              title={`Mở trang cá nhân của ${activeUser.name}`}
+            >
+              <img
+                src={activeUser.avatar}
+                alt={activeUser.name}
+                className="tk-profile-avatar"
+              />
+              <strong className="tk-profile-name">{activeUser.name}</strong>
+              <span className="tk-profile-role">{activeUser.role}</span>
+            </button>
 
             <div className="tk-profile-metrics">
               <div>
@@ -64,28 +54,94 @@ function LeftSidebar({ tongBaiViet, tongLuotThich, tongBinhLuan }) {
                 <span>Bình luận</span>
               </div>
             </div>
+
+            <button
+              type="button"
+              className={`tk-profile-home-link ${isViewingMe ? 'is-active' : ''}`}
+              onClick={onOpenMyProfile}
+            >
+              <User size={14} />
+              <span>{isViewingMe ? 'Đang xem trang cá nhân' : 'Xem trang cá nhân'}</span>
+            </button>
           </div>
         </div>
 
-        {/* Các chủ đề nổi bật của cộng đồng (thẻ thông tin tĩnh) */}
-        <div className="tk-info-card">
-          <h3 className="tk-card-heading">Không gian Trikun</h3>
-          <div className="tk-topic-list">
-            {theThongTin.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="tk-topic-row">
-                  <span
-                    className="tk-topic-icon"
-                    style={{ color: item.color, backgroundColor: item.bg }}
-                  >
-                    <Icon size={18} />
-                  </span>
-                  <div className="tk-topic-text">
-                    <strong>{item.title}</strong>
-                    <span>{item.desc}</span>
-                  </div>
+        {/* Navigator 1: Top bài viết nhiều lượt thích nhất */}
+        <div className="tk-info-card tk-nav-card">
+          <div className="tk-nav-card-head">
+            <h3 className="tk-card-heading">
+              <Flame size={15} className="tk-icon-accent-warm" />
+              <span>Bài viết nổi bật</span>
+            </h3>
+            <span className="tk-nav-sub-badge">Top Like</span>
+          </div>
+
+          <div className="tk-top-posts-list">
+            {topLikedPosts.map((post, index) => (
+              <button
+                key={post.id}
+                type="button"
+                className="tk-top-post-item"
+                onClick={() => onSelectTopPost?.(post)}
+                title="Bấm để xem bài viết này"
+              >
+                <span className={`tk-rank-badge rank-${index + 1}`}>
+                  {index + 1}
+                </span>
+                <div className="tk-top-post-copy">
+                  <strong>{post.author}</strong>
+                  <p>{post.content.slice(0, 48)}...</p>
                 </div>
+                <span className="tk-top-post-likes">
+                  <Heart size={12} fill="currentColor" />
+                  <span>{post.likes}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Navigator 2: Top chủ đề được đăng nhiều nhất */}
+        <div className="tk-info-card tk-nav-card">
+          <div className="tk-nav-card-head">
+            <h3 className="tk-card-heading">
+              <Hash size={15} className="tk-icon-accent-blue" />
+              <span>Top chủ đề</span>
+            </h3>
+            {selectedTopic !== 'Tất cả' && (
+              <button
+                type="button"
+                className="tk-nav-clear-link"
+                onClick={() => onSelectTopic?.('Tất cả')}
+              >
+                Tất cả
+              </button>
+            )}
+          </div>
+
+          <div className="tk-top-topics-list">
+            {topicStats.map((item) => {
+              const isActive = selectedTopic === item.topic;
+              return (
+                <button
+                  key={item.topic}
+                  type="button"
+                  className={`tk-top-topic-item ${isActive ? 'is-active' : ''}`}
+                  onClick={() =>
+                    onSelectTopic?.(isActive ? 'Tất cả' : item.topic)
+                  }
+                >
+                  <div className="tk-top-topic-row">
+                    <strong>{item.topic}</strong>
+                    <span>{item.count} bài</span>
+                  </div>
+                  <div className="tk-topic-bar-track">
+                    <div
+                      className="tk-topic-bar-fill"
+                      style={{ width: `${item.percent}%` }}
+                    />
+                  </div>
+                </button>
               );
             })}
           </div>

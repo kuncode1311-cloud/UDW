@@ -1,15 +1,74 @@
-import { Sparkles, Users } from 'lucide-react';
-import { onlineContacts } from '../data/posts';
+import { Compass, Sparkles, Users } from 'lucide-react';
 
-// Cột bên phải: Thẻ giới thiệu Trikun Social & danh sách bạn bè trực tuyến
-function RightSidebar() {
-  const soNguoiOnline = onlineContacts.filter((c) => c.online).length;
+// Cột bên phải: Navigator chọn người đăng để chuyển tài khoản & mở trang Home riêng
+function RightSidebar({
+  users = [],
+  postCounts = {},
+  activeUserId = '',
+  activeProfileId = null,
+  onSelectUser,
+  onBackToFeed,
+}) {
+  const soNguoiOnline = users.filter((u) => u.online).length;
 
   return (
     <aside className="tk-sidebar-right">
+      {/* Navigator chính: Chọn tài khoản người đăng để chuyển tài khoản & xem trang Home riêng */}
+      <div className="tk-info-card tk-author-nav-card">
+        <div className="tk-contacts-head">
+          <h3 className="tk-card-heading">
+            <Users size={15} className="tk-icon-accent-blue" />
+            <span>Chọn người đăng</span>
+          </h3>
+          <span className="tk-online-pill">{soNguoiOnline} online</span>
+        </div>
+
+        {/* Nút quay nhanh về Bảng tin chung */}
+        <button
+          type="button"
+          className={`tk-feed-home-pill ${!activeProfileId ? 'is-active' : ''}`}
+          onClick={onBackToFeed}
+        >
+          <Compass size={15} />
+          <span>Tất cả bảng tin</span>
+        </button>
+
+        {/* Danh sách các tài khoản có thể bấm chọn */}
+        <div className="tk-contacts-list" role="navigation" aria-label="Chọn hồ sơ người đăng">
+          {users.map((member) => {
+            const isActive = activeProfileId === member.id;
+            const isCurrentAccount = activeUserId === member.id;
+            const count = postCounts[member.name.toLowerCase()] || 0;
+
+            return (
+              <button
+                key={member.id}
+                type="button"
+                className={`tk-contact-row is-selectable ${isActive ? 'is-active' : ''}`}
+                onClick={() => onSelectUser?.(member.id)}
+              >
+                <div className="tk-avatar-status">
+                  <img src={member.avatar} alt={member.name} />
+                  {member.online && <span className="tk-pulse-dot" />}
+                </div>
+                <div className="tk-contact-info">
+                  <strong>
+                    {member.name}
+                    {isCurrentAccount && <em className="tk-you-tag">Đang dùng</em>}
+                  </strong>
+                  <span>{member.address}</span>
+                </div>
+                <span className="tk-author-count-badge">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Thẻ giới thiệu cộng đồng gọn nhẹ */}
       <div className="tk-info-card tk-community-card">
         <div className="tk-card-badge">
-          <Sparkles size={14} />
+          <Sparkles size={13} />
           <span>Cộng đồng sinh viên</span>
         </div>
 
@@ -17,33 +76,8 @@ function RightSidebar() {
           <img src="./images/chibi-community.jpg" alt="Cộng đồng Trikun Social" />
           <div className="tk-community-overlay">
             <strong>Trikun Social</strong>
-            <span>Chia sẻ khoảnh khắc &amp; kết nối lớp học</span>
+            <span>Kết nối lớp học &amp; bản đồ địa điểm</span>
           </div>
-        </div>
-      </div>
-
-      <div className="tk-info-card">
-        <div className="tk-contacts-head">
-          <h3 className="tk-card-heading">
-            <Users size={15} />
-            <span>Bạn bè lớp học</span>
-          </h3>
-          <span className="tk-online-pill">{soNguoiOnline} online</span>
-        </div>
-
-        <div className="tk-contacts-list">
-          {onlineContacts.map((banBe) => (
-            <div key={banBe.id} className="tk-contact-row">
-              <div className="tk-avatar-status">
-                <img src={banBe.avatar} alt={banBe.name} />
-                {banBe.online && <span className="tk-pulse-dot" />}
-              </div>
-              <div className="tk-contact-info">
-                <strong>{banBe.name}</strong>
-                <span>{banBe.status}</span>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </aside>
