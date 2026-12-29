@@ -4631,3 +4631,34 @@ img {
   position: relative;
   z-index: 12;
 }
+
+/* Nút lấy vị trí hiện tại (GPS) trong Form đăng bài */
+.tk-map-action-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tk-gps-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.tk-gps-pick-btn:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: #4ade80;
+}
+
+.tk-gps-pick-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

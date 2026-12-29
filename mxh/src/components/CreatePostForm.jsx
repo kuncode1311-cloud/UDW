@@ -7,6 +7,7 @@ import {
   ImageOff,
   ImagePlus,
   Loader2,
+  LocateFixed,
   MapPin,
   MessageCircleHeart,
   Send,
@@ -19,6 +20,7 @@ import {
 import { currentUser, POST_TOPICS, samplePhotoPresets } from '../data/posts';
 import { USERS } from '../data/users';
 import { formatCoords } from '../utils/postHelpers';
+import { reverseGeocode } from '../utils/mapHelpers';
 import MapView from './map/MapView';
 import CustomSelect from './ui/CustomSelect';
 
@@ -59,7 +61,51 @@ function CreatePostForm({
   const [selectedImage, setSelectedImage] = useState('');
   const [location, setLocation] = useState(initialLocation);
   const [showMapPicker, setShowMapPicker] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
+
+  // Lấy tọa độ GPS hiện tại của trình duyệt và đổi sang tên địa điểm tiếng Việt
+  function handleGetCurrentLocation() {
+    if (!navigator.geolocation) {
+      setError('Trình duyệt không hỗ trợ định vị GPS.');
+      return;
+    }
+
+    setLocating(true);
+    setError('');
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lng = pos.coords.longitude;
+        const lat = pos.coords.latitude;
+        const token = import.meta.env.VITE_MAPBOX_TOKEN?.trim() || '';
+
+        setLocation({ lng, lat, placeName: 'Đang xác định tên địa điểm...' });
+
+        try {
+          const placeName = token ? await reverseGeocode(lng, lat, token) : '';
+          setLocation({
+            lng,
+            lat,
+            placeName: placeName || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          });
+        } catch {
+          setLocation({
+            lng,
+            lat,
+            placeName: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          });
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocating(false);
+        setError('Không lấy được vị trí hiện tại. Hãy cho phép quyền vị trí trên trình duyệt.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   // Chuẩn bị dữ liệu cho 4 Custom Select (có sẵn avatar / icon / thumbnail)
   const userOptions = USERS.map((member) => ({
@@ -355,27 +401,44 @@ function CreatePostForm({
               </div>
             </div>
 
-            {/* Vị trí Mapbox */}
+            {/* Vị trí Mapbox + Nút lấy vị trí hiện tại GPS */}
             <div className="tk-option-group tk-option-divider">
               <div className="tk-option-row-between">
                 <span className="tk-photo-label">
                   <MapPin size={14} />
                   Vị trí bài đăng (Mapbox)
                 </span>
-                <button
-                  type="button"
-                  disabled={sending}
-                  className={`tk-map-pick-toggle ${
-                    showMapPicker ? 'is-active' : ''
-                  }`}
-                  onClick={() => setShowMapPicker((v) => !v)}
-                >
-                  {showMapPicker
-                    ? 'Thu gọn bản đồ'
-                    : location
-                      ? 'Đổi vị trí trên bản đồ'
-                      : 'Chọn vị trí trên bản đồ'}
-                </button>
+                <div className="tk-map-action-pills">
+                  <button
+                    type="button"
+                    disabled={sending || locating}
+                    className="tk-gps-pick-btn"
+                    onClick={handleGetCurrentLocation}
+                    title="Lấy tọa độ GPS hiện tại của bạn"
+                  >
+                    {locating ? (
+                      <Loader2 size={13} className="tk-spin" />
+                    ) : (
+                      <LocateFixed size={13} />
+                    )}
+                    <span>{locating ? 'Đang định vị...' : 'Vị trí hiện tại'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={sending}
+                    className={`tk-map-pick-toggle ${
+                      showMapPicker ? 'is-active' : ''
+                    }`}
+                    onClick={() => setShowMapPicker((v) => !v)}
+                  >
+                    {showMapPicker
+                      ? 'Thu gọn bản đồ'
+                      : location
+                        ? 'Đổi trên bản đồ'
+                        : 'Chọn trên bản đồ'}
+                  </button>
+                </div>
               </div>
 
               {showMapPicker && (
