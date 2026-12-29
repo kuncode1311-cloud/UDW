@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
-// Component Select-Option thông minh: tự lật lên trên nếu gần đáy khung + hỗ trợ Avatar, Ảnh, Icon, Emoji
+// Component Select-Option thông minh: tự lật lên trên nếu gần đáy khung + hỗ trợ chọn 1 hoặc nhiều (multiple)
 function CustomSelect({
   options = [],
   value,
@@ -9,13 +9,24 @@ function CustomSelect({
   placeholder = 'Chọn...',
   disabled = false,
   compact = false,
+  multiple = false,
   ariaLabel = 'Chọn mục',
 }) {
   const [open, setOpen] = useState(false);
   const [openUp, setOpenUp] = useState(false);
   const wrapRef = useRef(null);
 
-  const selectedOption = options.find((opt) => opt.value === value) || null;
+  const selectedValues = multiple
+    ? Array.isArray(value)
+      ? value
+      : []
+    : [];
+  const selectedOption = !multiple
+    ? options.find((opt) => opt.value === value) || null
+    : null;
+  const selectedMultiOptions = multiple
+    ? options.filter((opt) => selectedValues.includes(opt.value))
+    : [];
 
   // Đóng menu khi bấm ra ngoài hoặc nhấn phím Esc
   useEffect(() => {
@@ -60,6 +71,21 @@ function CustomSelect({
       setOpenUp(spaceBelow < 210 && spaceAbove > spaceBelow);
     }
     setOpen((v) => !v);
+  }
+
+  function handleOptionClick(optValue) {
+    if (!multiple) {
+      onChange?.(optValue);
+      setOpen(false);
+      return;
+    }
+
+    // Chế độ chọn nhiều: tích / bỏ tích từng mục mà không đóng menu
+    const exists = selectedValues.includes(optValue);
+    const nextValues = exists
+      ? selectedValues.filter((v) => v !== optValue)
+      : [...selectedValues, optValue];
+    onChange?.(nextValues);
   }
 
   function renderVisual(opt) {
@@ -113,7 +139,32 @@ function CustomSelect({
         onClick={handleToggle}
       >
         <span className="tk-cselect-value">
-          {selectedOption ? (
+          {multiple ? (
+            selectedMultiOptions.length > 0 ? (
+              <>
+                <span className="tk-cselect-stack">
+                  {selectedMultiOptions.slice(0, 3).map((opt) => (
+                    <img
+                      key={String(opt.value)}
+                      src={opt.avatar}
+                      alt={opt.label}
+                      className="tk-cselect-stack-img"
+                    />
+                  ))}
+                </span>
+                <span className="tk-cselect-text">
+                  <strong>
+                    Đã chọn {selectedMultiOptions.length} ảnh
+                  </strong>
+                  <small>
+                    {selectedMultiOptions.map((o) => o.label).join(', ')}
+                  </small>
+                </span>
+              </>
+            ) : (
+              <span className="tk-cselect-placeholder">{placeholder}</span>
+            )
+          ) : selectedOption ? (
             <>
               {renderVisual(selectedOption)}
               <span className="tk-cselect-text">
@@ -134,10 +185,13 @@ function CustomSelect({
         <div
           className={`tk-cselect-menu ${openUp ? 'is-up' : ''}`}
           role="listbox"
+          aria-multiselectable={multiple || undefined}
           aria-label={ariaLabel}
         >
           {options.map((opt) => {
-            const isSelected = opt.value === value;
+            const isSelected = multiple
+              ? selectedValues.includes(opt.value)
+              : opt.value === value;
             return (
               <button
                 key={String(opt.value)}
@@ -145,10 +199,7 @@ function CustomSelect({
                 role="option"
                 aria-selected={isSelected}
                 className={`tk-cselect-option ${isSelected ? 'is-selected' : ''}`}
-                onClick={() => {
-                  onChange?.(opt.value);
-                  setOpen(false);
-                }}
+                onClick={() => handleOptionClick(opt.value)}
               >
                 <span className="tk-cselect-option-left">
                   {renderVisual(opt)}

@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Cpu,
   Globe,
-  ImageOff,
   ImagePlus,
   Loader2,
   LocateFixed,
@@ -14,6 +13,7 @@ import {
   Smile,
   Tag,
   Trash2,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
@@ -58,7 +58,7 @@ function CreatePostForm({
   const [privacy, setPrivacy] = useState('public');
   const [feeling, setFeeling] = useState('');
   const [content, setContent] = useState('');
-  const [selectedImage, setSelectedImage] = useState('');
+  const [selectedImages, setSelectedImages] = useState([]);
   const [location, setLocation] = useState(initialLocation);
   const [showMapPicker, setShowMapPicker] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -107,6 +107,26 @@ function CreatePostForm({
     );
   }
 
+  // Tải thêm nhiều ảnh từ máy tính (chuyển sang Data URL để hiển thị & lưu trong phiên)
+  function handleUploadFiles(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    files.slice(0, 6).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setSelectedImages((prev) =>
+            prev.includes(reader.result) ? prev : [...prev, reader.result]
+          );
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    e.target.value = '';
+  }
+
   // Chuẩn bị dữ liệu cho 4 Custom Select (có sẵn avatar / icon / thumbnail)
   const userOptions = USERS.map((member) => ({
     value: member.id,
@@ -121,21 +141,19 @@ function CreatePostForm({
     ...(TOPIC_VISUALS[item] || { icon: Tag, color: '#0d66d0', bg: '#e8f1ff' }),
   }));
 
-  const photoOptions = [
-    {
-      value: '',
-      label: 'Không đính kèm ảnh',
-      icon: ImageOff,
-      color: '#64748b',
-      bg: '#f1f5f9',
-    },
-    ...samplePhotoPresets.map((preset) => ({
-      value: preset.url,
-      label: preset.label,
-      avatar: preset.url,
-      thumbShape: 'rounded',
-    })),
-  ];
+  const photoOptions = samplePhotoPresets.map((preset) => ({
+    value: preset.url,
+    label: preset.label,
+    avatar: preset.url,
+    thumbShape: 'rounded',
+  }));
+
+  const presetValues = selectedImages.filter((url) =>
+    samplePhotoPresets.some((p) => p.url === url)
+  );
+  const uploadedValues = selectedImages.filter(
+    (url) => !samplePhotoPresets.some((p) => p.url === url)
+  );
 
   // Đóng popup khi bấm phím Esc (không đóng khi đang gửi POST) và khóa cuộn nền phía sau
   useEffect(() => {
@@ -195,13 +213,13 @@ function CreatePostForm({
       feeling,
       location: location || null,
       content: cleanContent,
-      images: selectedImage ? [selectedImage] : [],
+      images: selectedImages,
     });
 
     if (isSuccess !== false) {
       setContent('');
       setFeeling('');
-      setSelectedImage('');
+      setSelectedImages([]);
       setLocation(null);
       setShowMapPicker(false);
       setError('');
@@ -309,20 +327,43 @@ function CreatePostForm({
             </div>
           </div>
 
-          {/* Xem trước ảnh đã chọn */}
-          {selectedImage && (
-            <div className="tk-modal-photo-preview">
-              <img src={selectedImage} alt="Ảnh đính kèm" />
-              <button
-                type="button"
-                className="tk-remove-photo-btn"
-                disabled={sending}
-                onClick={() => setSelectedImage('')}
-                aria-label="Gỡ ảnh"
-                title="Gỡ ảnh"
+          {/* Xem trước lưới nhiều ảnh đã chọn (gỡ từng ảnh hoặc xóa hết) */}
+          {selectedImages.length > 0 && (
+            <div className="tk-modal-multi-preview">
+              <div className="tk-multi-preview-head">
+                <span>Đã đính kèm {selectedImages.length} ảnh</span>
+                <button
+                  type="button"
+                  className="tk-nav-clear-link"
+                  disabled={sending}
+                  onClick={() => setSelectedImages([])}
+                >
+                  Xóa tất cả
+                </button>
+              </div>
+              <div
+                className={`tk-multi-preview-grid count-${Math.min(selectedImages.length, 4)}`}
               >
-                <X size={15} />
-              </button>
+                {selectedImages.map((imgUrl, idx) => (
+                  <div key={`${imgUrl.slice(0, 32)}-${idx}`} className="tk-multi-preview-item">
+                    <img src={imgUrl} alt={`Ảnh đính kèm ${idx + 1}`} />
+                    <button
+                      type="button"
+                      className="tk-remove-photo-btn"
+                      disabled={sending}
+                      onClick={() =>
+                        setSelectedImages((prev) =>
+                          prev.filter((_, i) => i !== idx)
+                        )
+                      }
+                      aria-label={`Gỡ ảnh ${idx + 1}`}
+                      title="Gỡ ảnh này"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -386,17 +427,35 @@ function CreatePostForm({
               </div>
 
               <div className="tk-select-field is-full">
-                <span className="tk-photo-label">
-                  <ImagePlus size={13} />
-                  Ảnh minh họa
-                </span>
+                <div className="tk-option-row-between">
+                  <span className="tk-photo-label">
+                    <ImagePlus size={13} />
+                    Ảnh minh họa (chọn nhiều ảnh)
+                  </span>
+                  <label className="tk-upload-img-btn">
+                    <Upload size={12} />
+                    <span>Tải ảnh từ máy</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={sending}
+                      onChange={handleUploadFiles}
+                      hidden
+                    />
+                  </label>
+                </div>
                 <CustomSelect
                   options={photoOptions}
-                  value={selectedImage}
-                  onChange={setSelectedImage}
+                  value={presetValues}
+                  onChange={(nextPresets) =>
+                    setSelectedImages([...nextPresets, ...uploadedValues])
+                  }
+                  placeholder="Chọn một hoặc nhiều ảnh có sẵn..."
+                  multiple
                   disabled={sending}
                   compact
-                  ariaLabel="Chọn ảnh minh họa"
+                  ariaLabel="Chọn nhiều ảnh minh họa"
                 />
               </div>
             </div>
