@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { currentUser, POST_TOPICS, samplePhotoPresets } from '../data/posts';
-import { USERS } from '../data/users';
+import { findUserByName, USERS } from '../data/users';
 import { formatCoords } from '../utils/postHelpers';
 import { reverseGeocode } from '../utils/mapHelpers';
 import MapView from './map/MapView';
@@ -42,24 +42,35 @@ const CAM_XUC_OPTIONS = [
   { value: 'đang rất tâm đắc 💡', label: 'Tâm đắc', emoji: '💡' },
 ];
 
-// Form tạo bài viết dạng Popup Modal (Buổi 6 Validation + Buổi 8 async POST + Buổi 9 Mapbox + Custom Select)
+// Form tạo / chỉnh sửa bài viết dạng Popup Modal (Buổi 6 Validation + Buổi 8 async POST + Buổi 9 Mapbox)
 function CreatePostForm({
   onAddPost,
+  onUpdatePost,
+  editingPost = null,
   onClose,
   sending = false,
   sendError = '',
   initialLocation = null,
   defaultUser = null,
 }) {
-  const initialUser = defaultUser || currentUser;
+  const isEditing = Boolean(editingPost);
+  const initialUser =
+    (editingPost && findUserByName(editingPost.author)) ||
+    defaultUser ||
+    currentUser;
+
   const [selectedUser, setSelectedUser] = useState(initialUser);
-  const [author, setAuthor] = useState(initialUser.name);
-  const [topic, setTopic] = useState(POST_TOPICS[0]);
-  const [privacy, setPrivacy] = useState('public');
-  const [feeling, setFeeling] = useState('');
-  const [content, setContent] = useState('');
-  const [selectedImages, setSelectedImages] = useState([]);
-  const [location, setLocation] = useState(initialLocation);
+  const [author, setAuthor] = useState(editingPost?.author || initialUser.name);
+  const [topic, setTopic] = useState(editingPost?.topic || POST_TOPICS[0]);
+  const [privacy, setPrivacy] = useState(editingPost?.privacy || 'public');
+  const [feeling, setFeeling] = useState(editingPost?.feeling || '');
+  const [content, setContent] = useState(editingPost?.content || '');
+  const [selectedImages, setSelectedImages] = useState(
+    editingPost?.images ? [...editingPost.images] : []
+  );
+  const [location, setLocation] = useState(
+    editingPost ? editingPost.location || null : initialLocation
+  );
   const [showMapPicker, setShowMapPicker] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
@@ -203,6 +214,22 @@ function CreatePostForm({
     const gio = String(now.getHours()).padStart(2, '0');
     const phut = String(now.getMinutes()).padStart(2, '0');
 
+    // Chế độ chỉnh sửa bài viết hiện có
+    if (isEditing && onUpdatePost) {
+      onUpdatePost(editingPost.id, {
+        author: cleanAuthor,
+        avatar: selectedUser.avatar,
+        topic,
+        privacy,
+        feeling,
+        location: location || null,
+        content: cleanContent,
+        images: selectedImages,
+      });
+      if (onClose) onClose();
+      return;
+    }
+
     const isSuccess = await onAddPost({
       author: cleanAuthor,
       avatar: selectedUser.avatar,
@@ -242,7 +269,9 @@ function CreatePostForm({
       <form className="tk-modal-dialog" onSubmit={handleSubmit} noValidate>
         {/* Tiêu đề popup */}
         <div className="tk-modal-header">
-          <h3 id="tk-create-post-title">Tạo bài viết</h3>
+          <h3 id="tk-create-post-title">
+            {isEditing ? 'Chỉnh sửa bài viết' : 'Tạo bài viết'}
+          </h3>
           {onClose && (
             <button
               type="button"
@@ -547,7 +576,7 @@ function CreatePostForm({
             ) : (
               <>
                 <Send size={16} />
-                <span>Đăng bài viết</span>
+                <span>{isEditing ? 'Lưu thay đổi' : 'Đăng bài viết'}</span>
               </>
             )}
           </button>

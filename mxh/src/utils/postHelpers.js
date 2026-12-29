@@ -60,3 +60,17 @@ export function formatCoords(location) {
   }
   return `${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}`;
 }
+
+// Rút gọn tên địa điểm kiểu Check-in Facebook (lấy 2 cụm đầu, bỏ mã bưu chính rườm rà)
+export function formatShortPlace(location) {
+  if (!location) return '';
+  if (!location.placeName) return formatCoords(location);
+
+  const parts = location.placeName
+    .split(',')
+    .map((p) => p.trim())
+    .filter((p) => p && !/^\d{4,6}$/.test(p));
+
+  if (parts.length <= 2) return parts.join(', ');
+  return `${parts[0]}, ${parts[1]}`;
+}

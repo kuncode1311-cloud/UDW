@@ -9,6 +9,9 @@ function NewsFeed({
   onLikeComment,
   onSelectAuthor,
   onFocusLocation,
+  onEditPost,
+  onDeletePost,
+  onTogglePin,
   highlightedPostId = null,
   hasActiveFilter = false,
   onResetFilters,
@@ -64,6 +67,9 @@ function NewsFeed({
           onLikeComment={onLikeComment}
           onSelectAuthor={onSelectAuthor}
           onFocusLocation={onFocusLocation}
+          onEditPost={onEditPost}
+          onDeletePost={onDeletePost}
+          onTogglePin={onTogglePin}
           isHighlighted={highlightedPostId === post.id}
         />
       ))}

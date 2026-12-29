@@ -95,10 +95,11 @@ function App() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
 
-  // State Buổi 9 (Mapbox & Tài khoản đang sử dụng / Hồ sơ cá nhân từng tài khoản)
+  // State Buổi 9 (Mapbox & Tài khoản đang sử dụng / Hồ sơ cá nhân / Chỉnh sửa bài viết)
   const [showMap, setShowMap] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [draftLocation, setDraftLocation] = useState(null);
+  const [editingPost, setEditingPost] = useState(null);
   const [activeUserId, setActiveUserId] = useState(CURRENT_USER_ID);
   const [activeProfileId, setActiveProfileId] = useState(null);
   const [highlightedPostId, setHighlightedPostId] = useState(null);
@@ -250,8 +251,48 @@ function App() {
   function handleCloseForm() {
     if (sending) return;
     setShowForm(false);
+    setEditingPost(null);
     setDraftLocation(null);
     setSendError('');
+  }
+
+  // Mở popup chỉnh sửa bài viết từ nút (...) trên PostCard
+  function handleStartEditPost(post) {
+    setEditingPost(post);
+    setDraftLocation(null);
+    setSendError('');
+    setShowForm(true);
+  }
+
+  // Lưu nội dung sau khi chỉnh sửa bài viết
+  function handleUpdatePost(postId, updatedFields) {
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              ...updatedFields,
+              edited: true,
+            }
+          : post
+      )
+    );
+    setEditingPost(null);
+    setShowForm(false);
+  }
+
+  // Xóa bài viết khỏi bảng tin
+  function handleDeletePost(postId) {
+    setPosts((prevPosts) => prevPosts.filter((post) => post.id !== postId));
+  }
+
+  // Ghim / bỏ ghim bài viết lên đầu bảng tin
+  function handleTogglePin(postId) {
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId ? { ...post, pinned: !post.pinned } : post
+      )
+    );
   }
 
   // Buổi 9 Mở rộng: Bấm "Sử dụng vị trí này cho bài đăng" trên bản đồ -> mở Form gắn sẵn tọa độ
@@ -360,30 +401,34 @@ function App() {
     );
   }
 
-  // Lọc bài viết theo chủ đề, trạng thái đã thích và từ khóa tìm kiếm (kèm địa điểm)
-  const filteredPosts = posts.filter((post) => {
-    const matchTopic =
-      selectedTopic === 'Tất cả' || post.topic === selectedTopic;
-    const matchLiked = !likedOnly || post.liked;
-    const kw = tuKhoa.trim().toLowerCase();
-    const matchKeyword =
-      !kw ||
-      post.author.toLowerCase().includes(kw) ||
-      post.content.toLowerCase().includes(kw) ||
-      (post.topic && post.topic.toLowerCase().includes(kw)) ||
-      (post.location?.placeName &&
-        post.location.placeName.toLowerCase().includes(kw));
+  // Lọc bài viết theo chủ đề, trạng thái đã thích, từ khóa và đưa bài ghim lên đầu
+  const filteredPosts = posts
+    .filter((post) => {
+      const matchTopic =
+        selectedTopic === 'Tất cả' || post.topic === selectedTopic;
+      const matchLiked = !likedOnly || post.liked;
+      const kw = tuKhoa.trim().toLowerCase();
+      const matchKeyword =
+        !kw ||
+        post.author.toLowerCase().includes(kw) ||
+        post.content.toLowerCase().includes(kw) ||
+        (post.topic && post.topic.toLowerCase().includes(kw)) ||
+        (post.location?.placeName &&
+          post.location.placeName.toLowerCase().includes(kw));
 
-    return matchTopic && matchLiked && matchKeyword;
-  });
+      return matchTopic && matchLiked && matchKeyword;
+    })
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
-  // Bài viết riêng của tài khoản đang mở trang Home
+  // Bài viết riêng của tài khoản đang mở trang Home (bài ghim lên đầu)
   const profilePosts = activeProfile
-    ? posts.filter(
-        (post) =>
-          post.author.trim().toLowerCase() ===
-          activeProfile.name.trim().toLowerCase()
-      )
+    ? posts
+        .filter(
+          (post) =>
+            post.author.trim().toLowerCase() ===
+            activeProfile.name.trim().toLowerCase()
+        )
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
     : [];
 
   const hasActiveFilter =
@@ -448,10 +493,13 @@ function App() {
         />
 
         <main className="tk-main">
-          {/* Modal Form tạo bài viết (dùng chung được ở cả Bảng tin và Trang cá nhân) */}
+          {/* Modal Form tạo / chỉnh sửa bài viết */}
           {showForm && (
             <CreatePostForm
+              key={editingPost ? `edit-${editingPost.id}` : 'create'}
+              editingPost={editingPost}
               onAddPost={handleAddPost}
+              onUpdatePost={handleUpdatePost}
               onClose={handleCloseForm}
               sending={sending}
               sendError={sendError}
@@ -469,11 +517,13 @@ function App() {
               posts={profilePosts}
               onBackToFeed={handleGoHome}
               onOpenCreatePost={() => {
+                setEditingPost(null);
                 setDraftLocation(null);
                 setSendError('');
                 setShowForm(true);
               }}
               onUseLocationForPost={(loc) => {
+                setEditingPost(null);
                 setDraftLocation(loc);
                 setSendError('');
                 setShowForm(true);
@@ -482,6 +532,9 @@ function App() {
               onLikeComment={handleLikeComment}
               onSelectAuthor={handleSelectProfile}
               onFocusLocation={handleFocusLocation}
+              onEditPost={handleStartEditPost}
+              onDeletePost={handleDeletePost}
+              onTogglePin={handleTogglePin}
             />
           ) : (
             <>
@@ -671,6 +724,9 @@ function App() {
                   onLikeComment={handleLikeComment}
                   onSelectAuthor={handleSelectProfile}
                   onFocusLocation={handleFocusLocation}
+                  onEditPost={handleStartEditPost}
+                  onDeletePost={handleDeletePost}
+                  onTogglePin={handleTogglePin}
                   highlightedPostId={highlightedPostId}
                   hasActiveFilter={hasActiveFilter}
                   onResetFilters={handleResetFilters}

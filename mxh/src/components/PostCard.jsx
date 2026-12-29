@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
+  Copy,
   Globe,
   MapPin,
   MessageCircle,
+  MoreHorizontal,
+  Pencil,
+  Pin,
   SendHorizontal,
   Tag,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { currentUser, findUserByName } from '../data/users';
 import { countAllComments } from '../utils/commentHelpers';
-import { formatCoords } from '../utils/postHelpers';
+import { formatCoords, formatShortPlace } from '../utils/postHelpers';
 import PostMedia from './PostMedia';
 import CommentItem from './CommentItem';
 import ReactionButton, { ReactionIcon } from './ReactionPicker';
@@ -28,19 +34,27 @@ function hienThiNoiDung(text) {
   );
 }
 
-// Component thẻ bài viết — Buổi 7 (Xem thêm/Thu gọn, Like) & Buổi 9 (Hiển thị vị trí đính kèm + Mở hồ sơ tác giả)
+// Component thẻ bài viết — Check-in kiểu Facebook + Menu thao tác (...) Chỉnh sửa / Ghim / Sao chép / Xóa
 function PostCard({
   post,
   onLike,
   onLikeComment,
   onSelectAuthor,
   onFocusLocation,
+  onEditPost,
+  onDeletePost,
+  onTogglePin,
   isHighlighted = false,
 }) {
   const [moBinhLuan, setMoBinhLuan] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [daHienThi, setDaHienThi] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const cardRef = useRef(null);
+  const menuRef = useRef(null);
 
   // Bài 3 (Buổi 7): Kiểm tra bài viết dài (> 120 ký tự) để hiển thị nút Xem thêm / Thu gọn
   const isLongPost = post.content.length > 120;
@@ -52,6 +66,32 @@ function PostCard({
   // Kiểm tra tác giả bài viết có trang Home hồ sơ riêng hay không
   const authorProfile = findUserByName(post.author);
   const canOpenProfile = Boolean(authorProfile && onSelectAuthor);
+
+  // Đóng menu (...) khi bấm ra ngoài hoặc nhấn phím Esc
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    function handleOutside(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+        setConfirmDelete(false);
+      }
+    }
+
+    function handleEsc(e) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setConfirmDelete(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [menuOpen]);
 
   // Hiệu ứng trượt nhẹ khi cuộn bài viết vào khung nhìn
   useEffect(() => {
@@ -72,8 +112,22 @@ function PostCard({
     return () => observer.disconnect();
   }, []);
 
+  async function handleCopyContent() {
+    try {
+      await navigator.clipboard.writeText(post.content);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+        setMenuOpen(false);
+      }, 900);
+    } catch {
+      setMenuOpen(false);
+    }
+  }
+
   const tongBinhLuan = countAllComments(post.comments);
   const camXucHienTai = post.liked ? post.userReaction || 'like' : null;
+  const shortPlace = formatShortPlace(post.location);
 
   // Chọn tối đa 3 huy hiệu cảm xúc hiển thị trên thanh thống kê
   const danhSachIconThongKe = [];
@@ -94,8 +148,16 @@ function PostCard({
       ref={cardRef}
       className={`fb-post-card post-card tk-reveal ${
         daHienThi ? 'is-visible' : ''
-      } ${isHighlighted ? 'is-highlighted' : ''}`}
+      } ${isHighlighted ? 'is-highlighted' : ''} ${post.pinned ? 'is-pinned' : ''}`}
     >
+      {/* Thanh báo bài viết đã ghim (chỉ hiện khi bài được ghim) */}
+      {post.pinned && (
+        <div className="tk-pinned-strip">
+          <Pin size={12} />
+          <span>Bài viết đã ghim</span>
+        </div>
+      )}
+
       {/* Đầu bài viết */}
       <div className="fb-post-header">
         <div className="fb-post-author-wrap">
@@ -132,12 +194,40 @@ function PostCard({
               ) : (
                 <strong className="fb-post-author">{post.author}</strong>
               )}
+
               {post.feeling && (
-                <span className="fb-post-feeling"> — {post.feeling}</span>
+                <span className="fb-post-feeling"> {post.feeling}</span>
+              )}
+
+              {/* Check-in vị trí gọn đẹp kiểu Facebook ngay cạnh tên tác giả */}
+              {post.location && (
+                <span className="tk-checkin-inline">
+                  <span className="tk-checkin-pre"> đang ở </span>
+                  <button
+                    type="button"
+                    className="tk-checkin-link"
+                    onClick={() => onFocusLocation?.(post.location)}
+                    title={
+                      post.location.placeName
+                        ? `${post.location.placeName} (${formatCoords(post.location)}) — Bấm để xem trên bản đồ`
+                        : `${formatCoords(post.location)} — Bấm để xem trên bản đồ`
+                    }
+                  >
+                    <MapPin size={12} />
+                    <span>{shortPlace}</span>
+                  </button>
+                </span>
               )}
             </div>
+
             <div className="fb-post-submeta">
               <span>{post.time}</span>
+              {post.edited && (
+                <>
+                  <span>·</span>
+                  <span className="tk-edited-tag">Đã chỉnh sửa</span>
+                </>
+              )}
               <span>·</span>
               <span className="fb-privacy-icon">
                 {post.privacy === 'friends' ? (
@@ -150,16 +240,111 @@ function PostCard({
           </div>
         </div>
 
-        <div className="tk-post-badges">
-          {post.topic && (
-            <span className="tk-topic-badge">
-              <Tag size={11} />
-              <span>{post.topic}</span>
-            </span>
-          )}
-          {String(post.id).startsWith('api-') && (
-            <span className="fb-post-badge">Từ API</span>
-          )}
+        {/* Cụm nhãn chủ đề + Nút menu (...) kiểu Facebook */}
+        <div className="tk-post-header-right">
+          <div className="tk-post-badges">
+            {post.topic && (
+              <span className="tk-topic-badge">
+                <Tag size={11} />
+                <span>{post.topic}</span>
+              </span>
+            )}
+            {String(post.id).startsWith('api-') && (
+              <span className="fb-post-badge">Từ API</span>
+            )}
+          </div>
+
+          <div className="tk-post-menu-wrap" ref={menuRef}>
+            <button
+              type="button"
+              className={`tk-post-more-btn ${menuOpen ? 'is-open' : ''}`}
+              onClick={() => {
+                setMenuOpen((v) => !v);
+                setConfirmDelete(false);
+              }}
+              aria-label="Tùy chọn bài viết"
+              aria-expanded={menuOpen}
+              title="Tùy chọn bài viết"
+            >
+              <MoreHorizontal size={18} />
+            </button>
+
+            {menuOpen && (
+              <div className="tk-post-dropdown" role="menu">
+                {onTogglePin && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="tk-post-dropdown-item"
+                    onClick={() => {
+                      onTogglePin(post.id);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <Pin size={15} />
+                    <span>
+                      {post.pinned ? 'Bỏ ghim bài viết' : 'Ghim lên đầu trang'}
+                    </span>
+                  </button>
+                )}
+
+                {onEditPost && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="tk-post-dropdown-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onEditPost(post);
+                    }}
+                  >
+                    <Pencil size={15} />
+                    <span>Chỉnh sửa bài viết</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="tk-post-dropdown-item"
+                  onClick={handleCopyContent}
+                >
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  <span>
+                    {copied ? 'Đã sao chép nội dung' : 'Sao chép nội dung'}
+                  </span>
+                </button>
+
+                {onDeletePost && (
+                  <>
+                    <div className="tk-post-dropdown-sep" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`tk-post-dropdown-item is-danger ${
+                        confirmDelete ? 'is-confirming' : ''
+                      }`}
+                      onClick={() => {
+                        if (!confirmDelete) {
+                          setConfirmDelete(true);
+                          return;
+                        }
+                        onDeletePost(post.id);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      <Trash2 size={15} />
+                      <span>
+                        {confirmDelete
+                          ? 'Bấm lần nữa để xác nhận xóa'
+                          : 'Xóa bài viết'}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -176,25 +361,6 @@ function PostCard({
           </button>
         )}
       </div>
-
-      {/* Buổi 9 Mở rộng: Hiển thị dòng "Có vị trí đính kèm" khi bài viết có location */}
-      {post.location && (
-        <div className="tk-post-location-wrap">
-          <button
-            type="button"
-            className="tk-post-location-badge"
-            onClick={() => onFocusLocation?.(post.location)}
-            title="Bấm để xem vị trí này trên bản đồ Mapbox"
-          >
-            <MapPin size={14} />
-            <span className="tk-post-location-tag">Có vị trí đính kèm</span>
-            <span className="tk-post-location-sep">·</span>
-            <span className="tk-post-location-place">
-              {post.location.placeName || formatCoords(post.location)}
-            </span>
-          </button>
-        </div>
-      )}
 
       {/* Lưới hình ảnh bài viết */}
       <PostMedia images={post.images} priority={post.id === 1} />

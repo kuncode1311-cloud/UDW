@@ -23,6 +23,9 @@ function ProfileView({
   onLikeComment,
   onSelectAuthor,
   onFocusLocation,
+  onEditPost,
+  onDeletePost,
+  onTogglePin,
 }) {
   const [showProfileMap, setShowProfileMap] = useState(false);
   const [pickedLocation, setPickedLocation] = useState(null);
@@ -182,6 +185,9 @@ function ProfileView({
         onLikeComment={onLikeComment}
         onSelectAuthor={onSelectAuthor}
         onFocusLocation={onFocusLocation}
+        onEditPost={onEditPost}
+        onDeletePost={onDeletePost}
+        onTogglePin={onTogglePin}
         emptyTitle={`${user.name} chưa có bài viết nào`}
         emptyDesc={
           isCurrentUser
