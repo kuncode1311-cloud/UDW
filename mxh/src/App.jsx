@@ -1,42 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
-  ArrowUp,
-  BookOpen,
-  CalendarDays,
-  Cloud,
-  Cpu,
-  Eye,
-  EyeOff,
-  Filter,
-  HardDrive,
-  Heart,
-  Layers,
-  Loader2,
-  Map as MapIcon,
-  MapPin,
-  MessageCircleHeart,
-  RefreshCw,
-  RotateCcw,
-  Tag,
-} from 'lucide-react';
+  Link,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import { ArrowUp, Compass } from 'lucide-react';
 import Header from './components/Header';
+import Navigation from './components/Navigation';
 import LeftSidebar from './components/LeftSidebar';
 import RightSidebar from './components/RightSidebar';
-import StoryBar from './components/StoryBar';
-import CreatePostBox from './components/CreatePostBox';
 import CreatePostForm from './components/CreatePostForm';
-import NewsFeed from './components/NewsFeed';
 import Footer from './components/Footer';
-import MapView from './components/map/MapView';
-import ProfileView from './components/profile/ProfileView';
-import CustomSelect from './components/ui/CustomSelect';
+import HomePage from './pages/HomePage';
+import CreatePostPage from './pages/CreatePostPage';
+import MapPage from './pages/MapPage';
+import ProfilePage from './pages/ProfilePage';
+import PostDetailPage from './pages/PostDetailPage';
+import AboutPage from './pages/AboutPage';
+import HelpPage from './pages/HelpPage';
 import { initialPosts, POST_TOPICS } from './data/posts';
 import { CURRENT_USER_ID, findUserById, USERS } from './data/users';
 import { getPosts, sendPost } from './services/postService';
 import { countAllComments, reactInCommentTree } from './utils/commentHelpers';
 import {
-  formatCoords,
   getPostCountByAuthor,
   getTopLikedPosts,
   getTopicStats,
@@ -45,23 +33,6 @@ import {
 } from './utils/postHelpers';
 
 const STORAGE_KEY = 'trikun_social_posts_v6';
-
-// Biểu tượng & màu cho bộ lọc chủ đề CustomSelect ở thanh lọc bảng tin
-const FILTER_TOPIC_VISUALS = {
-  'Học tập': { icon: BookOpen, color: '#0d66d0', bg: '#e8f1ff' },
-  'Công nghệ': { icon: Cpu, color: '#6366f1', bg: '#eef2ff' },
-  'Chia sẻ': { icon: MessageCircleHeart, color: '#e11d48', bg: '#fff1f2' },
-  'Sự kiện': { icon: CalendarDays, color: '#d97706', bg: '#fef3c7' },
-};
-
-const FILTER_TOPIC_OPTIONS = [
-  { value: 'Tất cả', label: 'Tất cả', icon: Layers, color: '#0d66d0', bg: '#e8f1ff' },
-  ...POST_TOPICS.map((topic) => ({
-    value: topic,
-    label: topic,
-    ...(FILTER_TOPIC_VISUALS[topic] || { icon: Tag, color: '#0d66d0', bg: '#e8f1ff' }),
-  })),
-];
 
 // Đọc danh sách bài viết cục bộ đã lưu trong localStorage (nếu chưa có thì dùng 5 bài mẫu)
 function layBaiVietTuStorage() {
@@ -78,42 +49,61 @@ function layBaiVietTuStorage() {
 }
 
 function App() {
-  // State chính: danh sách bài viết, ẩn/hiện bảng tin, từ khóa tìm kiếm
+  const navigate = useNavigate();
+  const routeLocation = useLocation();
+
+  // State chính đặt tập trung ở App để chuyển trang SPA không bị mất dữ liệu
   const [posts, setPosts] = useState(layBaiVietTuStorage);
   const [showFeed, setShowFeed] = useState(true);
   const [tuKhoa, setTuKhoa] = useState('');
 
-  // State Buổi 7: Form đăng bài, lọc chủ đề, lọc bài đã thích
-  const [showForm, setShowForm] = useState(false);
+  // State lọc & popup sửa/tạo nhanh bài viết
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [editingPost, setEditingPost] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState('Tất cả');
   const [likedOnly, setLikedOnly] = useState(false);
 
-  // State Buổi 8 (REST API): Loading/Error khi GET, Loading riêng khi tải lại, Sending/Error khi POST
+  // State Buổi 8 (REST API): Loading / Reloading / Error / Sending
   const [loading, setLoading] = useState(true);
   const [reloading, setReloading] = useState(false);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
 
-  // State Buổi 9 (Mapbox & Tài khoản đang sử dụng / Hồ sơ cá nhân / Chỉnh sửa bài viết)
-  const [showMap, setShowMap] = useState(false);
+  // State Buổi 9 & 10: Vị trí Mapbox dùng chung giữa /map & /create + Tài khoản đang chọn
   const [selectedLocation, setSelectedLocation] = useState(null);
-  const [draftLocation, setDraftLocation] = useState(null);
-  const [editingPost, setEditingPost] = useState(null);
   const [activeUserId, setActiveUserId] = useState(CURRENT_USER_ID);
-  const [activeProfileId, setActiveProfileId] = useState(null);
   const [highlightedPostId, setHighlightedPostId] = useState(null);
-
-  const activeUser = findUserById(activeUserId) || USERS[0];
 
   // State hiệu ứng cuộn trang
   const [scrollProgress, setScrollProgress] = useState(0);
   const [hienLenDau, setHienLenDau] = useState(false);
 
   const reloadControllerRef = useRef(null);
-  const mapPanelRef = useRef(null);
+  const activeUser = findUserById(activeUserId) || USERS[0];
 
-  // Buổi 8 Bài 2: Tải bài viết từ REST API bằng useEffect + AbortController
+  // Xác định thành viên đang xem trên URL /profile/:userId (nếu có) để highlight ở Sidebar
+  const profileMatch = routeLocation.pathname.match(/^\/profile\/([^/]+)$/);
+  const activeProfileId = profileMatch
+    ? profileMatch[1]
+    : routeLocation.pathname === '/profile'
+      ? activeUser.id
+      : null;
+
+  // Khôi phục đường dẫn con khi reload trên GitHub Pages (phối hợp với public/404.html)
+  useEffect(() => {
+    const savedRedirect = sessionStorage.getItem('trikun_redirect');
+    if (savedRedirect) {
+      sessionStorage.removeItem('trikun_redirect');
+      const cleanPath = savedRedirect.replace(/^\/mxh/, '') || '/';
+      if (cleanPath !== routeLocation.pathname) {
+        navigate(cleanPath, { replace: true });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Buổi 8: Tải bài viết từ REST API bằng useEffect + AbortController
   useEffect(() => {
     const controller = new AbortController();
 
@@ -138,7 +128,7 @@ function App() {
     return () => controller.abort();
   }, []);
 
-  // Hủy request tải lại API nếu component unmount
+  // Hủy request tải lại API nếu unmount
   useEffect(() => {
     return () => {
       if (reloadControllerRef.current) {
@@ -147,16 +137,30 @@ function App() {
     };
   }, []);
 
-  // Đồng bộ tiêu đề tab trình duyệt theo trang đang xem
-  const activeProfile = activeProfileId ? findUserById(activeProfileId) : null;
-
+  // Cập nhật tiêu đề tab trình duyệt theo trang đang mở
   useEffect(() => {
-    document.title = activeProfile
-      ? `${activeProfile.name} · Trikun Social`
-      : `Trikun Social - ${posts.length} bài viết`;
-  }, [posts.length, activeProfile]);
+    const path = routeLocation.pathname;
+    if (path === '/create') {
+      document.title = 'Đăng bài mới · Trikun Social';
+    } else if (path === '/map') {
+      document.title = 'Bản đồ cộng đồng · Trikun Social';
+    } else if (path === '/about') {
+      document.title = 'Giới thiệu nhà phát triển · Trikun Social';
+    } else if (path === '/help') {
+      document.title = 'Trợ giúp · Trikun Social';
+    } else if (path.startsWith('/profile')) {
+      const targetUser = activeProfileId
+        ? findUserById(activeProfileId)
+        : activeUser;
+      document.title = `${targetUser ? targetUser.name : 'Hồ sơ'} · Trikun Social`;
+    } else if (path.startsWith('/post/')) {
+      document.title = 'Chi tiết bài viết · Trikun Social';
+    } else {
+      document.title = `Trikun Social - ${posts.length} bài viết`;
+    }
+  }, [posts.length, routeLocation.pathname, activeProfileId, activeUser]);
 
-  // Tự động lưu các bài viết cục bộ (kèm vị trí & lượt thích) xuống localStorage
+  // Tự động lưu các bài viết cục bộ xuống localStorage
   useEffect(() => {
     try {
       const localOnly = posts.filter((post) => !isApiPost(post));
@@ -166,7 +170,7 @@ function App() {
     }
   }, [posts]);
 
-  // Theo dõi vị trí cuộn trang để cập nhật thanh tiến trình mượt
+  // Theo dõi vị trí cuộn trang
   useEffect(() => {
     function khiCuonTrang() {
       const scrollTop = window.scrollY;
@@ -190,7 +194,7 @@ function App() {
     return () => clearTimeout(timer);
   }, [highlightedPostId]);
 
-  // Buổi 8 Nâng cao A: Nút "Tải lại từ API" có Loading riêng và tránh thêm trùng id
+  // Tải lại bài viết từ REST API (tránh trùng id)
   async function handleReloadApi() {
     if (reloadControllerRef.current) {
       reloadControllerRef.current.abort();
@@ -215,7 +219,7 @@ function App() {
     }
   }
 
-  // Buổi 8 & Buổi 9 Mở rộng: Gửi POST lên REST API và lưu kèm location vào bài viết mới
+  // Đăng bài viết mới (POST API + lưu vị trí + tự động chuyển về trang chủ "/")
   async function handleAddPost(newPost) {
     try {
       setSending(true);
@@ -225,7 +229,7 @@ function App() {
       const localPost = {
         ...newPost,
         id: `local-${Date.now()}`,
-        location: newPost.location || draftLocation || null,
+        location: newPost.location || selectedLocation || null,
         likes: 0,
         liked: false,
         userReaction: null,
@@ -233,12 +237,15 @@ function App() {
       };
 
       setPosts((current) => [localPost, ...current]);
-      setShowForm(false);
-      setDraftLocation(null);
+      setShowFormModal(false);
+      setEditingPost(null);
+      setSelectedLocation(null);
       setShowFeed(true);
       setSelectedTopic('Tất cả');
       setLikedOnly(false);
       setTuKhoa('');
+      navigate('/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return true;
     } catch (err) {
       setSendError(err.message || 'Gửi bài viết thất bại');
@@ -248,45 +255,36 @@ function App() {
     }
   }
 
-  function handleCloseForm() {
+  function handleCloseModal() {
     if (sending) return;
-    setShowForm(false);
+    setShowFormModal(false);
     setEditingPost(null);
-    setDraftLocation(null);
     setSendError('');
   }
 
-  // Mở popup chỉnh sửa bài viết từ nút (...) trên PostCard
+  // Mở popup chỉnh sửa bài viết từ menu (...) trên PostCard
   function handleStartEditPost(post) {
     setEditingPost(post);
-    setDraftLocation(null);
     setSendError('');
-    setShowForm(true);
+    setShowFormModal(true);
   }
 
-  // Lưu nội dung sau khi chỉnh sửa bài viết
   function handleUpdatePost(postId, updatedFields) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
         post.id === postId
-          ? {
-              ...post,
-              ...updatedFields,
-              edited: true,
-            }
+          ? { ...post, ...updatedFields, edited: true }
           : post
       )
     );
     setEditingPost(null);
-    setShowForm(false);
+    setShowFormModal(false);
   }
 
-  // Xóa bài viết khỏi bảng tin
   function handleDeletePost(postId) {
     setPosts((prevPosts) => prevPosts.filter((post) => post.id !== postId));
   }
 
-  // Ghim / bỏ ghim bài viết lên đầu bảng tin
   function handleTogglePin(postId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -295,61 +293,44 @@ function App() {
     );
   }
 
-  // Buổi 9 Mở rộng: Bấm "Sử dụng vị trí này cho bài đăng" trên bản đồ -> mở Form gắn sẵn tọa độ
-  function handleUseMapLocationForPost() {
-    if (!selectedLocation) return;
-    setDraftLocation(selectedLocation);
-    setSendError('');
-    setShowForm(true);
-  }
-
-  // Bấm vào dòng "Có vị trí đính kèm" trên PostCard -> mở bản đồ và bay tới đúng tọa độ bài viết
+  // Bấm vào địa điểm check-in trên PostCard -> lưu vị trí & chuyển sang trang /map
   function handleFocusLocation(location) {
     if (!location) return;
-    setActiveProfileId(null);
     setSelectedLocation(location);
-    setShowMap(true);
-    setTimeout(() => {
-      mapPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 100);
-  }
-
-  // Điều hướng về Bảng tin chung
-  function handleGoHome() {
-    setActiveProfileId(null);
+    navigate('/map');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Điều hướng sang Trang Home riêng của một thành viên & đồng bộ tài khoản đang chọn
+  // Điều hướng về Bảng tin chung (/)
+  function handleGoHome() {
+    navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Điều hướng sang Dynamic Route /profile/:userId & đồng bộ tài khoản đang chọn
   function handleSelectProfile(userId) {
     setActiveUserId(userId);
-    setActiveProfileId(userId);
+    navigate(`/profile/${userId}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Navigator cột trái: Bấm Top bài nhiều Like -> quay về bảng tin và cuộn mượt tới bài viết
+  // Navigator cột trái: Bấm Top bài nhiều Like -> mở Dynamic Route chi tiết /post/:postId
   function handleSelectTopPost(post) {
-    setActiveProfileId(null);
-    setShowFeed(true);
-    setSelectedTopic('Tất cả');
-    setLikedOnly(false);
-    setTuKhoa('');
     setHighlightedPostId(post.id);
-
-    setTimeout(() => {
-      const el = document.getElementById(`post-${post.id}`);
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 80);
+    navigate(`/post/${post.id}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Navigator cột trái: Bấm Top chủ đề -> lọc bảng tin theo chủ đề đó
+  // Navigator cột trái: Bấm Top chủ đề -> về "/" và lọc theo chủ đề đó
   function handleSelectTopicFromNav(topic) {
-    setActiveProfileId(null);
     setShowFeed(true);
     setSelectedTopic(topic);
+    if (routeLocation.pathname !== '/') {
+      navigate('/');
+    }
   }
 
-  // Buổi 7 Bài 5A: Bật / tắt trạng thái Like (và hỗ trợ đổi cảm xúc trong 7 loại)
+  // Bật / tắt trạng thái Like & đổi cảm xúc
   function handleLike(id, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) => {
@@ -374,16 +355,11 @@ function App() {
           };
         }
 
-        return {
-          ...post,
-          liked: true,
-          userReaction: reactionId,
-        };
+        return { ...post, liked: true, userReaction: reactionId };
       })
     );
   }
 
-  // Tăng lượt thích / cảm xúc cho bình luận mẫu
   function handleLikeComment(postId, commentId, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -420,17 +396,6 @@ function App() {
     })
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
-  // Bài viết riêng của tài khoản đang mở trang Home (bài ghim lên đầu)
-  const profilePosts = activeProfile
-    ? posts
-        .filter(
-          (post) =>
-            post.author.trim().toLowerCase() ===
-            activeProfile.name.trim().toLowerCase()
-        )
-        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
-    : [];
-
   const hasActiveFilter =
     selectedTopic !== 'Tất cả' || likedOnly || tuKhoa.trim() !== '';
 
@@ -451,7 +416,6 @@ function App() {
     [posts]
   );
 
-  // Thống kê tổng quan & nguồn bài viết
   const apiPostsCount = posts.filter(isApiPost).length;
   const localPostsCount = posts.length - apiPostsCount;
   const tongLuotThich = posts.reduce((tong, post) => tong + post.likes, 0);
@@ -467,8 +431,8 @@ function App() {
         tuKhoa={tuKhoa}
         onDoiTuKhoa={(val) => {
           setTuKhoa(val);
-          if (val.trim() && activeProfileId) {
-            setActiveProfileId(null);
+          if (val.trim() && routeLocation.pathname !== '/') {
+            navigate('/');
           }
         }}
         scrollProgress={scrollProgress}
@@ -476,8 +440,11 @@ function App() {
         onOpenMyProfile={() => handleSelectProfile(activeUser.id)}
       />
 
+      {/* Thanh điều hướng SPA dùng NavLink (Buổi 10) */}
+      <Navigation hasSelectedLocation={Boolean(selectedLocation)} />
+
       <div className="tk-layout">
-        {/* Cột trái: Hồ sơ tài khoản đang chọn + Navigator Top Like + Top Chủ đề + Footer Mapbox */}
+        {/* Cột trái: Hồ sơ tài khoản đang chọn + Navigator Top Like + Top Chủ đề + Footer */}
         <LeftSidebar
           activeUser={activeUser}
           tongBaiViet={posts.length}
@@ -493,233 +460,49 @@ function App() {
         />
 
         <main className="tk-main">
-          {/* Modal Form tạo / chỉnh sửa bài viết */}
-          {showForm && (
+          {/* Popup Modal dùng khi bấm Tạo nhanh ở Trang chủ hoặc Chỉnh sửa bài viết */}
+          {showFormModal && (
             <CreatePostForm
-              key={editingPost ? `edit-${editingPost.id}` : 'create'}
+              key={editingPost ? `edit-${editingPost.id}` : 'create-modal'}
               editingPost={editingPost}
               onAddPost={handleAddPost}
               onUpdatePost={handleUpdatePost}
-              onClose={handleCloseForm}
+              onClose={handleCloseModal}
               sending={sending}
               sendError={sendError}
-              initialLocation={draftLocation}
-              defaultUser={activeProfile || activeUser}
+              initialLocation={selectedLocation}
+              defaultUser={activeUser}
             />
           )}
 
-          {/* Nếu đang chọn 1 tài khoản -> hiển thị Trang Home riêng của tài khoản đó */}
-          {activeProfile ? (
-            <ProfileView
-              key={activeProfile.id}
-              user={activeProfile}
-              isCurrentUser={activeProfile.id === activeUser.id}
-              posts={profilePosts}
-              onBackToFeed={handleGoHome}
-              onOpenCreatePost={() => {
-                setEditingPost(null);
-                setDraftLocation(null);
-                setSendError('');
-                setShowForm(true);
-              }}
-              onUseLocationForPost={(loc) => {
-                setEditingPost(null);
-                setDraftLocation(loc);
-                setSendError('');
-                setShowForm(true);
-              }}
-              onLike={handleLike}
-              onLikeComment={handleLikeComment}
-              onSelectAuthor={handleSelectProfile}
-              onFocusLocation={handleFocusLocation}
-              onEditPost={handleStartEditPost}
-              onDeletePost={handleDeletePost}
-              onTogglePin={handleTogglePin}
-            />
-          ) : (
-            <>
-              {/* Dải khoảnh khắc nổi bật */}
-              <StoryBar />
-
-              {/* Hộp mở Form đăng bài */}
-              <CreatePostBox
-                activeUser={activeUser}
-                showForm={showForm}
-                onToggleForm={() => {
-                  if (sending) return;
-                  setDraftLocation(null);
-                  setShowForm((v) => !v);
-                  setSendError('');
-                }}
-              />
-
-              {/* Khu vực điều khiển tinh gọn: Tiêu đề + Bản đồ + Tải lại API + Ẩn/Hiện bảng tin */}
-              <div className="tk-feed-toolbar">
-                <div className="tk-feed-title-wrap">
-                  <span className={`tk-status-dot ${showFeed ? 'on' : 'off'}`} />
-                  <div>
-                    <strong>
-                      Bảng tin Trikun ({filteredPosts.length}/{posts.length})
-                    </strong>
-                    <span className="tk-feed-substats">
-                      <HardDrive size={12} /> Cục bộ: {localPostsCount} ·{' '}
-                      <Cloud size={12} /> API: {apiPostsCount}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="tk-toolbar-actions">
-                  {/* Buổi 9 Bài 2: Nút Hiện bản đồ / Ẩn bản đồ */}
-                  <button
-                    type="button"
-                    className={`tk-map-toggle-btn ${showMap ? 'is-active' : ''}`}
-                    onClick={() => setShowMap((v) => !v)}
-                  >
-                    <MapIcon size={15} />
-                    <span>{showMap ? 'Ẩn bản đồ' : 'Hiện bản đồ'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="tk-reload-api-btn"
-                    onClick={handleReloadApi}
-                    disabled={loading || reloading}
-                    title="Tải lại danh sách bài viết từ REST API"
-                  >
-                    <RefreshCw
-                      size={14}
-                      className={reloading ? 'tk-spin' : ''}
-                    />
-                    <span>{reloading ? 'Đang tải...' : 'Tải lại API'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`tk-toggle-feed-btn ${showFeed ? '' : 'is-hidden'}`}
-                    onClick={() => setShowFeed((prev) => !prev)}
-                  >
-                    {showFeed ? <EyeOff size={15} /> : <Eye size={15} />}
-                    <span>{showFeed ? 'Ẩn tin' : 'Hiện tin'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Buổi 9 Bài 2, Bài 4 & Mở rộng: Vùng hiển thị bản đồ Mapbox cộng đồng */}
-              {showMap && (
-                <section ref={mapPanelRef} className="map-panel">
-                  <div className="tk-map-panel-head">
-                    <div>
-                      <h2>Bản đồ cộng đồng Trikun Social</h2>
-                      <p>
-                        Nhấn vào bản đồ hoặc dùng ô tìm kiếm để chọn vị trí tại TP.HCM.
-                      </p>
-                    </div>
-                    {selectedLocation && (
-                      <button
-                        type="button"
-                        className="tk-use-location-btn"
-                        onClick={handleUseMapLocationForPost}
-                      >
-                        <MapPin size={15} />
-                        <span>Sử dụng vị trí này cho bài đăng</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <MapView
-                    selectedLocation={selectedLocation}
-                    onLocationChange={setSelectedLocation}
-                  />
-
-                  <div className="tk-map-status-bar">
-                    {selectedLocation ? (
-                      <p className="tk-map-coords">
-                        <MapPin size={14} />
-                        <span>
-                          <strong>Đã chọn:</strong>{' '}
-                          {selectedLocation.placeName
-                            ? `${selectedLocation.placeName} · `
-                            : ''}
-                          {formatCoords(selectedLocation)}
-                        </span>
-                      </p>
-                    ) : (
-                      <p className="tk-map-hint">
-                        Nhấn vào bản đồ để chọn vị trí.
-                      </p>
-                    )}
-                  </div>
-                </section>
-              )}
-
-              {/* Bộ lọc chủ đề (CustomSelect có icon), Chỉ xem bài đã thích, Nút Xóa bộ lọc */}
-              <div className="tk-filter-bar">
-                <div className="tk-filter-group">
-                  <span className="tk-filter-label">
-                    <Filter size={15} />
-                    <span>Chủ đề:</span>
-                  </span>
-                  <div className="tk-filter-cselect-wrap">
-                    <CustomSelect
-                      options={FILTER_TOPIC_OPTIONS}
-                      value={selectedTopic}
-                      onChange={setSelectedTopic}
-                      compact
-                      ariaLabel="Lọc bài viết theo chủ đề"
-                    />
-                  </div>
-                </div>
-
-                <label
-                  className={`tk-liked-filter ${likedOnly ? 'is-active' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={likedOnly}
-                    onChange={(e) => setLikedOnly(e.target.checked)}
-                  />
-                  <Heart size={14} />
-                  <span>Chỉ xem bài đã thích</span>
-                </label>
-
-                {hasActiveFilter && (
-                  <button
-                    type="button"
-                    className="tk-reset-filter-btn"
-                    onClick={handleResetFilters}
-                  >
-                    <RotateCcw size={14} />
-                    <span>Xóa bộ lọc</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Buổi 8: Trạng thái Loading / Reloading / Error khi gọi API */}
-              {loading && (
-                <div className="tk-api-banner is-loading" role="status">
-                  <Loader2 size={16} className="tk-spin" />
-                  <span>Đang tải bài viết từ API...</span>
-                </div>
-              )}
-
-              {reloading && !loading && (
-                <div className="tk-api-banner is-loading" role="status">
-                  <Loader2 size={16} className="tk-spin" />
-                  <span>Đang tải lại bài viết từ API...</span>
-                </div>
-              )}
-
-              {error && (
-                <div className="tk-api-banner is-error" role="alert">
-                  <AlertCircle size={16} />
-                  <span>{error}. Đang dùng dữ liệu mẫu.</span>
-                </div>
-              )}
-
-              {/* Ẩn / hiện NewsFeed theo state showFeed */}
-              {showFeed ? (
-                <NewsFeed
-                  posts={filteredPosts}
+          {/* Hệ thống tuyến đường React Router (SPA + Dynamic Routes) */}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  activeUser={activeUser}
+                  posts={posts}
+                  filteredPosts={filteredPosts}
+                  localPostsCount={localPostsCount}
+                  apiPostsCount={apiPostsCount}
+                  showFeed={showFeed}
+                  setShowFeed={setShowFeed}
+                  loading={loading}
+                  reloading={reloading}
+                  error={error}
+                  selectedTopic={selectedTopic}
+                  setSelectedTopic={setSelectedTopic}
+                  likedOnly={likedOnly}
+                  setLikedOnly={setLikedOnly}
+                  hasActiveFilter={hasActiveFilter}
+                  onResetFilters={handleResetFilters}
+                  onReloadApi={handleReloadApi}
+                  onOpenCreateModal={() => {
+                    setEditingPost(null);
+                    setSendError('');
+                    setShowFormModal(true);
+                  }}
                   onLike={handleLike}
                   onLikeComment={handleLikeComment}
                   onSelectAuthor={handleSelectProfile}
@@ -728,35 +511,128 @@ function App() {
                   onDeletePost={handleDeletePost}
                   onTogglePin={handleTogglePin}
                   highlightedPostId={highlightedPostId}
-                  hasActiveFilter={hasActiveFilter}
-                  onResetFilters={handleResetFilters}
                 />
-              ) : (
-                <div className="fb-unmounted-card">
-                  <EyeOff size={34} color="#0866ff" />
-                  <h3>Bảng tin đang tạm ẩn</h3>
+              }
+            />
+
+            <Route
+              path="/create"
+              element={
+                <CreatePostPage
+                  activeUser={activeUser}
+                  selectedLocation={selectedLocation}
+                  onAddPost={handleAddPost}
+                  sending={sending}
+                  sendError={sendError}
+                />
+              }
+            />
+
+            <Route
+              path="/map"
+              element={
+                <MapPage
+                  selectedLocation={selectedLocation}
+                  onChooseLocation={setSelectedLocation}
+                  onClearLocation={() => setSelectedLocation(null)}
+                />
+              }
+            />
+
+            {/* Route tĩnh /profile và Dynamic Route /profile/:userId dùng chung ProfilePage */}
+            <Route
+              path="/profile"
+              element={
+                <ProfilePage
+                  activeUser={activeUser}
+                  posts={posts}
+                  onUseLocationForPost={setSelectedLocation}
+                  onLike={handleLike}
+                  onLikeComment={handleLikeComment}
+                  onSelectAuthor={handleSelectProfile}
+                  onFocusLocation={handleFocusLocation}
+                  onEditPost={handleStartEditPost}
+                  onDeletePost={handleDeletePost}
+                  onTogglePin={handleTogglePin}
+                />
+              }
+            />
+
+            <Route
+              path="/profile/:userId"
+              element={
+                <ProfilePage
+                  activeUser={activeUser}
+                  posts={posts}
+                  onUseLocationForPost={setSelectedLocation}
+                  onLike={handleLike}
+                  onLikeComment={handleLikeComment}
+                  onSelectAuthor={handleSelectProfile}
+                  onFocusLocation={handleFocusLocation}
+                  onEditPost={handleStartEditPost}
+                  onDeletePost={handleDeletePost}
+                  onTogglePin={handleTogglePin}
+                />
+              }
+            />
+
+            {/* Dynamic Route /post/:postId xem chi tiết từng bài viết */}
+            <Route
+              path="/post/:postId"
+              element={
+                <PostDetailPage
+                  posts={posts}
+                  onLike={handleLike}
+                  onLikeComment={handleLikeComment}
+                  onSelectAuthor={handleSelectProfile}
+                  onFocusLocation={handleFocusLocation}
+                  onEditPost={handleStartEditPost}
+                  onDeletePost={handleDeletePost}
+                  onTogglePin={handleTogglePin}
+                />
+              }
+            />
+
+            <Route
+              path="/about"
+              element={<AboutPage postsCount={posts.length} />}
+            />
+
+            <Route path="/help" element={<HelpPage />} />
+
+            {/* Route bắt mọi URL không tồn tại */}
+            <Route
+              path="*"
+              element={
+                <section className="fb-feed-empty tk-not-found-card">
+                  <Compass
+                    size={42}
+                    color="#0d66d0"
+                    style={{ margin: '0 auto 10px' }}
+                  />
+                  <h3>Không tìm thấy trang</h3>
                   <p>
-                    Nhấn nút bên dưới để mở lại và xem các bài viết mới nhất từ
-                    bạn bè nhé.
+                    Đường dẫn <code>{routeLocation.pathname}</code> không tồn
+                    tại trên Trikun Social.
                   </p>
-                  <button
-                    type="button"
+                  <Link
+                    to="/"
                     className="tk-primary-btn"
-                    onClick={() => setShowFeed(true)}
+                    style={{ marginTop: 12 }}
                   >
-                    Hiện bảng tin
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+                    Quay về Trang chủ
+                  </Link>
+                </section>
+              }
+            />
+          </Routes>
 
           <div className="tk-mobile-footer">
             <Footer />
           </div>
         </main>
 
-        {/* Cột phải: Navigator chọn người đăng để chuyển tài khoản & xem Home riêng */}
+        {/* Cột phải: Navigator chọn người đăng (điều hướng sang /profile/:userId) */}
         <RightSidebar
           users={USERS}
           postCounts={postCountByAuthor}

@@ -5184,3 +5184,474 @@ img {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   BUỔI 10: THANH ĐIỀU HƯỚNG SPA (NavLink) + TRANG CON + DYNAMIC ROUTE PAGES
+   ========================================================================== */
+
+/* 1. Thanh Navigation SPA cố định ngay dưới Header, sạch đẹp & có điểm nhấn active */
+.tk-spa-nav {
+  position: sticky;
+  top: var(--tk-header-h);
+  z-index: 45;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid #cde0f5;
+  box-shadow: 0 4px 14px -8px rgba(11, 51, 98, 0.14);
+}
+
+.tk-spa-nav-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tk-spa-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tk-text-sub);
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.tk-spa-nav-link:hover {
+  background: #edf5ff;
+  color: var(--tk-primary);
+  border-color: #c8def7;
+}
+
+.tk-spa-nav-link.active {
+  background: linear-gradient(180deg, var(--tk-ocean-top), var(--tk-ocean-bot));
+  color: #ffffff;
+  border-color: var(--tk-ocean-bot);
+  box-shadow: 0 3px 0 var(--tk-ocean-deep);
+}
+
+.tk-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* Điều chỉnh vị trí sticky của 2 cột sidebar khi có thêm thanh Navigation */
+.tk-sidebar-left,
+.tk-sidebar-right {
+  top: calc(var(--tk-header-h) + 64px);
+  max-height: calc(100vh - var(--tk-header-h) - 74px);
+}
+
+/* 2. Bố cục chung cho các trang trong src/pages/ */
+.tk-page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tk-page-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px solid #d2e0f0;
+  box-shadow: 0 6px 20px -8px rgba(15, 33, 61, 0.1);
+}
+
+.tk-page-hero-bar h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--tk-text);
+}
+
+.tk-page-hero-bar p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--tk-text-muted);
+}
+
+.tk-back-feed-btn,
+.tk-map-toggle-btn,
+.tk-primary-btn {
+  text-decoration: none;
+}
+
+/* 3. Form đăng bài dạng Inline trên trang /create */
+.tk-inline-post-form {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1.5px solid #cfe0f4;
+  box-shadow: 0 10px 28px -10px rgba(11, 51, 98, 0.16);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-inline-post-form .tk-modal-body {
+  max-height: none;
+  overflow: visible;
+}
+
+.tk-route-location-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 15px;
+  border-radius: 14px;
+  font-size: 13px;
+  background: #f8fbff;
+  border: 1.5px solid #d3e3f6;
+  color: var(--tk-text-sub);
+}
+
+.tk-route-location-banner.is-ready {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.tk-route-location-banner strong {
+  display: block;
+  font-size: 13px;
+}
+
+.tk-route-location-banner a {
+  color: var(--tk-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tk-route-location-banner a:hover {
+  text-decoration: underline;
+}
+
+.tk-inline-link-btn {
+  margin-left: auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #86efac;
+  font-size: 12px;
+  font-weight: 700;
+  color: #15803d !important;
+  text-decoration: none !important;
+}
+
+/* 4. Trang Giới thiệu nhà phát triển (/about) */
+.tk-dev-card {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1.5px solid #cfe0f4;
+  overflow: hidden;
+  box-shadow: 0 10px 26px -10px rgba(11, 51, 98, 0.14);
+}
+
+.tk-dev-banner {
+  height: 112px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #0b538e 0%, #0f6eb8 55%, #38bdf8 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.tk-dev-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--tk-ocean-deep);
+}
+
+.tk-dev-body {
+  padding: 0 22px 22px;
+}
+
+.tk-dev-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.tk-dev-avatar {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-top: -42px;
+  border: 4px solid #ffffff;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(11, 51, 98, 0.22);
+  flex-shrink: 0;
+}
+
+.tk-dev-identity {
+  padding-top: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tk-dev-identity h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--tk-text);
+}
+
+.tk-dev-role {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tk-primary);
+}
+
+.tk-dev-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--tk-text-muted);
+}
+
+.tk-dev-meta-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tk-dev-bio {
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--tk-text-sub);
+}
+
+.tk-dev-section h3 {
+  margin: 0 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--tk-text);
+}
+
+.tk-tech-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.tk-tech-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #eff6ff;
+  color: var(--tk-primary-dark);
+  border: 1px solid #bfdbfe;
+}
+
+.tk-dev-actions {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tk-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.tk-milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tk-milestone-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fbff;
+  border: 1px solid #e2edf9;
+}
+
+.tk-milestone-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: #e6f1ff;
+  color: var(--tk-primary);
+  flex-shrink: 0;
+}
+
+.tk-milestone-item strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--tk-text);
+}
+
+.tk-milestone-item p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--tk-text-muted);
+}
+
+/* 5. Trang Trợ giúp (/help) */
+.tk-help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tk-help-card h3 {
+  margin: 10px 0 5px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--tk-text);
+}
+
+.tk-help-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tk-text-sub);
+  line-height: 1.55;
+}
+
+.tk-help-card a {
+  color: var(--tk-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tk-help-card a:hover {
+  text-decoration: underline;
+}
+
+.tk-help-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tk-help-icon.is-blue {
+  background: #e8f1ff;
+  color: #0d66d0;
+}
+
+.tk-help-icon.is-amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.tk-help-icon.is-green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tk-help-icon.is-rose {
+  background: #ffe4e6;
+  color: #e11d48;
+}
+
+.tk-help-footer-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--tk-text-sub);
+}
+
+.tk-help-footer-note a {
+  color: var(--tk-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* 6. PostDetailPage & Post time link & 404 */
+.tk-post-time-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tk-post-time-link:hover {
+  color: var(--tk-primary);
+  text-decoration: underline;
+}
+
+.tk-post-dropdown a.tk-post-dropdown-item {
+  text-decoration: none;
+}
+
+.tk-param-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--tk-primary-dark);
+  border: 1px solid #cbdcf2;
+}
+
+.tk-not-found-card code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: var(--tk-primary-dark);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .tk-spa-nav-inner {
+    justify-content: flex-start;
+    padding: 8px 12px;
+    gap: 6px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .tk-spa-nav-link {
+    white-space: nowrap;
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  .tk-help-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
   Copy,
+  ExternalLink,
   Globe,
   MapPin,
   MessageCircle,
@@ -45,8 +47,9 @@ function PostCard({
   onDeletePost,
   onTogglePin,
   isHighlighted = false,
+  defaultOpenComments = false,
 }) {
-  const [moBinhLuan, setMoBinhLuan] = useState(false);
+  const [moBinhLuan, setMoBinhLuan] = useState(defaultOpenComments);
   const [expanded, setExpanded] = useState(false);
   const [daHienThi, setDaHienThi] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -221,7 +224,13 @@ function PostCard({
             </div>
 
             <div className="fb-post-submeta">
-              <span>{post.time}</span>
+              <Link
+                to={`/post/${post.id}`}
+                className="tk-post-time-link"
+                title="Mở trang chi tiết bài viết"
+              >
+                {post.time}
+              </Link>
               {post.edited && (
                 <>
                   <span>·</span>
@@ -271,6 +280,16 @@ function PostCard({
 
             {menuOpen && (
               <div className="tk-post-dropdown" role="menu">
+                <Link
+                  to={`/post/${post.id}`}
+                  role="menuitem"
+                  className="tk-post-dropdown-item"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <ExternalLink size={15} />
+                  <span>Xem chi tiết bài viết</span>
+                </Link>
+
                 {onTogglePin && (
                   <button
                     type="button"

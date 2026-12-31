@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trikun Social — Đang chuyển hướng...</title>
+    <script>
+      // Hỗ trợ SPA BrowserRouter khi tải lại trang con trên GitHub Pages (/mxh/...)
+      var path = window.location.pathname;
+      var base = path.indexOf('/mxh') === 0 ? '/mxh/' : '/';
+      sessionStorage.setItem('trikun_redirect', path + window.location.search + window.location.hash);
+      window.location.replace(base);
+    </script>
+  </head>
+  <body></body>
+</html>

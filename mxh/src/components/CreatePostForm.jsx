@@ -42,12 +42,13 @@ const CAM_XUC_OPTIONS = [
   { value: 'đang rất tâm đắc 💡', label: 'Tâm đắc', emoji: '💡' },
 ];
 
-// Form tạo / chỉnh sửa bài viết dạng Popup Modal (Buổi 6 Validation + Buổi 8 async POST + Buổi 9 Mapbox)
+// Form tạo / chỉnh sửa bài viết (hỗ trợ cả dạng Popup Modal lẫn dạng Inline trên trang /create)
 function CreatePostForm({
   onAddPost,
   onUpdatePost,
   editingPost = null,
   onClose,
+  inline = false,
   sending = false,
   sendError = '',
   initialLocation = null,
@@ -165,8 +166,10 @@ function CreatePostForm({
     ...(TOPIC_VISUALS[item] || { icon: Tag, color: '#0d66d0', bg: '#e8f1ff' }),
   }));
 
-  // Đóng popup khi bấm phím Esc (không đóng khi đang gửi POST) và khóa cuộn nền phía sau
+  // Đóng popup khi bấm phím Esc & khóa cuộn nền (chỉ áp dụng khi mở dạng Popup Modal)
   useEffect(() => {
+    if (inline) return undefined;
+
     function khiNhanPhim(e) {
       if (e.key === 'Escape' && onClose && !sending) {
         onClose();
@@ -181,7 +184,7 @@ function CreatePostForm({
       document.body.style.overflow = oldOverflow;
       window.removeEventListener('keydown', khiNhanPhim);
     };
-  }, [onClose, sending]);
+  }, [inline, onClose, sending]);
 
   // Xử lý gửi form đăng bài (async — Buổi 8 Bài 3 & Nâng cao B + Buổi 9 location)
   async function handleSubmit(e) {
@@ -255,34 +258,29 @@ function CreatePostForm({
 
   const doDaiNoiDung = content.trim().length;
 
-  return (
-    <div
-      className="tk-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="tk-create-post-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && onClose && !sending) onClose();
-      }}
+  const formContent = (
+    <form
+      className={inline ? 'tk-inline-post-form' : 'tk-modal-dialog'}
+      onSubmit={handleSubmit}
+      noValidate
     >
-      <form className="tk-modal-dialog" onSubmit={handleSubmit} noValidate>
-        {/* Tiêu đề popup */}
-        <div className="tk-modal-header">
-          <h3 id="tk-create-post-title">
-            {isEditing ? 'Chỉnh sửa bài viết' : 'Tạo bài viết'}
-          </h3>
-          {onClose && (
-            <button
-              type="button"
-              className="tk-modal-close"
-              onClick={onClose}
-              disabled={sending}
-              aria-label="Đóng biểu mẫu"
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
+      {/* Tiêu đề */}
+      <div className="tk-modal-header">
+        <h3 id="tk-create-post-title">
+          {isEditing ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}
+        </h3>
+        {!inline && onClose && (
+          <button
+            type="button"
+            className="tk-modal-close"
+            onClick={onClose}
+            disabled={sending}
+            aria-label="Đóng biểu mẫu"
+          >
+            <X size={18} />
+          </button>
+        )}
+      </div>
 
         {/* Nội dung form gọn gàng */}
         <div className="tk-modal-body">
@@ -613,7 +611,7 @@ function CreatePostForm({
           )}
         </div>
 
-        {/* Chân popup */}
+        {/* Chân form */}
         <div className="tk-modal-footer">
           <button
             type="submit"
@@ -634,6 +632,23 @@ function CreatePostForm({
           </button>
         </div>
       </form>
+  );
+
+  if (inline) {
+    return formContent;
+  }
+
+  return (
+    <div
+      className="tk-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tk-create-post-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && onClose && !sending) onClose();
+      }}
+    >
+      {formContent}
     </div>
   );
 }
