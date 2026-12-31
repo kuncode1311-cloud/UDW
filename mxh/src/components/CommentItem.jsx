@@ -1,4 +1,5 @@
 import { currentUser, onlineContacts } from '../data/posts';
+import { assetUrl } from '../utils/assetUrl';
 import { CommentReactionButton, ReactionIcon } from './ReactionPicker';
 
 // Danh sách tên thành viên để nhận diện chính xác @Tag ở đầu bình luận
@@ -36,7 +37,7 @@ function CommentItem({ comment, postId, depth = 0, onLikeComment }) {
     <div className={`fb-comment-node ${laPhanHoi ? 'is-reply' : ''}`}>
       <div className="fb-comment-row">
         <img
-          src={comment.avatar}
+          src={assetUrl(comment.avatar)}
           alt={comment.author}
           className={`fb-comment-avatar ${laPhanHoi ? 'small' : ''}`}
           decoding="async"

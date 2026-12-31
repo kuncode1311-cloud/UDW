@@ -18,6 +18,7 @@ import {
 import { currentUser, findUserByName } from '../data/users';
 import { countAllComments } from '../utils/commentHelpers';
 import { formatCoords, formatShortPlace } from '../utils/postHelpers';
+import { assetUrl } from '../utils/assetUrl';
 import PostMedia from './PostMedia';
 import CommentItem from './CommentItem';
 import ReactionButton, { ReactionIcon } from './ReactionPicker';
@@ -176,7 +177,7 @@ function PostCard({
             }
           >
             <img
-              src={post.avatar}
+              src={assetUrl(post.avatar)}
               alt={post.author}
               className="fb-post-avatar"
               decoding="async"

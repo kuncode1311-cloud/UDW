@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 // Hiển thị lưới ảnh bài viết đẹp kiểu Facebook (1, 2, 3, 4+ ảnh)
 function PostMedia({ images, priority = false }) {
   if (!images || images.length === 0) return null;
@@ -20,7 +22,7 @@ function PostMedia({ images, priority = false }) {
       {anhHienThi.map((src, index) => (
         <div key={`${src}-${index}`} className="fb-media-tile">
           <img
-            src={src}
+            src={assetUrl(src)}
             alt={`Ảnh bài viết ${index + 1}`}
             loading={priority && index === 0 ? 'eager' : 'lazy'}
             decoding="async"
