@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 // Dữ liệu hồ sơ cá nhân của từng thành viên trên Trikun Social
 // Mỗi tài khoản có thông tin cơ bản, tiểu sử, địa chỉ và tọa độ [lng, lat] tại TP.HCM
 
@@ -9,8 +11,8 @@ export const USERS = [
     name: 'Lê Minh Trí',
     role: 'MSSV: 501240045',
     className: 'Lớp Ứng dụng Web · K24',
-    avatar: './images/chibi-avatar-tri.jpg',
-    cover: './images/chibi-community.jpg',
+    avatar: assetUrl('images/chibi-avatar-tri.jpg'),
+    cover: assetUrl('images/chibi-community.jpg'),
     bio: 'Sinh viên CNTT thích làm giao diện React sạch đẹp, tối giản và dễ dùng.',
     address: 'Quận 1, TP. Hồ Chí Minh',
     location: {
@@ -26,8 +28,8 @@ export const USERS = [
     name: 'Nguyễn Minh Anh',
     role: 'Lớp Ứng dụng Web',
     className: 'Nhóm Front-end UI',
-    avatar: './images/chibi-avatar-minhanh.jpg',
-    cover: './images/chibi-web-desk.jpg',
+    avatar: assetUrl('images/chibi-avatar-minhanh.jpg'),
+    cover: assetUrl('images/chibi-web-desk.jpg'),
     bio: 'Mê thiết kế giao diện thân thiện, màu sắc hài hòa và học React mỗi sáng.',
     address: 'Quận 3, TP. Hồ Chí Minh',
     location: {
@@ -43,8 +45,8 @@ export const USERS = [
     name: 'Trần Quốc Bảo',
     role: 'Nhóm Thiết kế',
     className: 'Nhóm UI/UX & Vite',
-    avatar: './images/chibi-avatar-quocbao.jpg',
-    cover: './images/chibi-ui-design.jpg',
+    avatar: assetUrl('images/chibi-avatar-quocbao.jpg'),
+    cover: assetUrl('images/chibi-ui-design.jpg'),
     bio: 'Cà phê sữa đá + Vite + React là combo hoàn hảo cho mọi buổi đồ án.',
     address: 'Quận 5, TP. Hồ Chí Minh',
     location: {
@@ -60,8 +62,8 @@ export const USERS = [
     name: 'Lê Hoài Nam',
     role: 'Nhóm Đồ án',
     className: 'Nhóm Kiến trúc Component',
-    avatar: './images/chibi-avatar-hoainam.jpg',
-    cover: './images/chibi-components.jpg',
+    avatar: assetUrl('images/chibi-avatar-hoainam.jpg'),
+    cover: assetUrl('images/chibi-components.jpg'),
     bio: 'Thích chia nhỏ component rõ ràng, code ngắn gọn và dễ bảo trì.',
     address: 'TP. Thủ Đức, TP. Hồ Chí Minh',
     location: {
@@ -77,8 +79,8 @@ export const USERS = [
     name: 'Phạm Thu Hà',
     role: 'Nhóm Học tập',
     className: 'Nhóm Kiểm thử & Nội dung',
-    avatar: './images/chibi-avatar-thuha.jpg',
-    cover: './images/chibi-team-project.jpg',
+    avatar: assetUrl('images/chibi-avatar-thuha.jpg'),
+    cover: assetUrl('images/chibi-team-project.jpg'),
     bio: 'Luôn hào hứng với các buổi học nhóm, review giao diện và ghi chú bài giảng.',
     address: 'Quận 10, TP. Hồ Chí Minh',
     location: {
@@ -94,8 +96,8 @@ export const USERS = [
     name: 'Võ Gia Huy',
     role: 'Lớp Ứng dụng Web',
     className: 'Nhóm Cộng đồng Trikun',
-    avatar: './images/chibi-avatar-giahuy.jpg',
-    cover: './images/chibi-community.jpg',
+    avatar: assetUrl('images/chibi-avatar-giahuy.jpg'),
+    cover: assetUrl('images/chibi-community.jpg'),
     bio: 'Chia sẻ năng lượng tích cực và lưu giữ kỷ niệm sinh viên trên Trikun Social.',
     address: 'Quận Bình Thạnh, TP. Hồ Chí Minh',
     location: {

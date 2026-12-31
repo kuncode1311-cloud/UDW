@@ -1,4 +1,5 @@
 import { currentUser, onlineContacts } from './users';
+import { assetUrl } from '../utils/assetUrl';
 
 // Xuất lại để các component cũ vẫn hoạt động ổn định
 export { currentUser, onlineContacts };
@@ -8,46 +9,46 @@ export const initialStories = [
   {
     id: 'st-1',
     author: 'Nguyễn Minh Anh',
-    avatar: './images/chibi-avatar-minhanh.jpg',
-    image: './images/chibi-web-desk.jpg',
+    avatar: assetUrl('images/chibi-avatar-minhanh.jpg'),
+    image: assetUrl('images/chibi-web-desk.jpg'),
     caption: 'Góc học Web sáng sớm ✨',
   },
   {
     id: 'st-2',
     author: 'Trần Quốc Bảo',
-    avatar: './images/chibi-avatar-quocbao.jpg',
-    image: './images/chibi-ui-design.jpg',
+    avatar: assetUrl('images/chibi-avatar-quocbao.jpg'),
+    image: assetUrl('images/chibi-ui-design.jpg'),
     caption: 'Lên ý tưởng UI cùng cà phê ☕',
   },
   {
     id: 'st-3',
     author: 'Phạm Thu Hà',
-    avatar: './images/chibi-avatar-thuha.jpg',
-    image: './images/chibi-components.jpg',
+    avatar: assetUrl('images/chibi-avatar-thuha.jpg'),
+    image: assetUrl('images/chibi-components.jpg'),
     caption: 'Ghép khối giao diện cực vui 🧩',
   },
   {
     id: 'st-4',
     author: 'Lê Hoài Nam',
-    avatar: './images/chibi-avatar-hoainam.jpg',
-    image: './images/chibi-team-project.jpg',
+    avatar: assetUrl('images/chibi-avatar-hoainam.jpg'),
+    image: assetUrl('images/chibi-team-project.jpg'),
     caption: 'Làm bài nhóm cùng cả lớp 🚀',
   },
   {
     id: 'st-5',
     author: 'Võ Gia Huy',
-    avatar: './images/chibi-avatar-giahuy.jpg',
-    image: './images/chibi-community.jpg',
+    avatar: assetUrl('images/chibi-avatar-giahuy.jpg'),
+    image: assetUrl('images/chibi-community.jpg'),
     caption: 'Chào mừng đến Trikun Social 🎉',
   },
 ];
 
 // Ảnh chibi gợi ý nhanh khi tạo bài viết mới
 export const samplePhotoPresets = [
-  { label: 'Góc học Web', url: './images/chibi-web-desk.jpg' },
-  { label: 'Thiết kế UI', url: './images/chibi-ui-design.jpg' },
-  { label: 'Làm việc nhóm', url: './images/chibi-team-project.jpg' },
-  { label: 'Ghép giao diện', url: './images/chibi-components.jpg' },
+  { label: 'Góc học Web', url: assetUrl('images/chibi-web-desk.jpg') },
+  { label: 'Thiết kế UI', url: assetUrl('images/chibi-ui-design.jpg') },
+  { label: 'Làm việc nhóm', url: assetUrl('images/chibi-team-project.jpg') },
+  { label: 'Ghép giao diện', url: assetUrl('images/chibi-components.jpg') },
 ];
 
 // Danh sách chủ đề bài viết (dùng cho Form đăng bài và Bộ lọc chủ đề)

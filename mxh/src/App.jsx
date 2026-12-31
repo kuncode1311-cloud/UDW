@@ -24,6 +24,7 @@ import { initialPosts, POST_TOPICS } from './data/posts';
 import { CURRENT_USER_ID, findUserById, USERS } from './data/users';
 import { getPosts, sendPost } from './services/postService';
 import { countAllComments, reactInCommentTree } from './utils/commentHelpers';
+import { assetUrl } from './utils/assetUrl';
 import {
   getPostCountByAuthor,
   getTopLikedPosts,
@@ -34,17 +35,36 @@ import {
 
 const STORAGE_KEY = 'trikun_social_posts_v6';
 
+// Chuẩn hóa đường dẫn ảnh của bài viết & bình luận để hiển thị đúng ở mọi Dynamic Route
+function normalizeCommentAssets(comments = []) {
+  return comments.map((cmt) => ({
+    ...cmt,
+    avatar: assetUrl(cmt.avatar),
+    replies: normalizeCommentAssets(cmt.replies || []),
+  }));
+}
+
+function normalizePostAssets(post) {
+  return {
+    ...post,
+    avatar: assetUrl(post.avatar),
+    images: Array.isArray(post.images) ? post.images.map(assetUrl) : [],
+    comments: normalizeCommentAssets(post.comments || []),
+  };
+}
+
 // Đọc danh sách bài viết cục bộ đã lưu trong localStorage (nếu chưa có thì dùng 5 bài mẫu)
 function layBaiVietTuStorage() {
   try {
     const duLieuLuu = localStorage.getItem(STORAGE_KEY);
-    if (!duLieuLuu) return initialPosts;
+    if (!duLieuLuu) return initialPosts.map(normalizePostAssets);
     const danhSach = JSON.parse(duLieuLuu);
-    if (!Array.isArray(danhSach)) return initialPosts;
+    if (!Array.isArray(danhSach)) return initialPosts.map(normalizePostAssets);
     const baiCucBo = danhSach.filter((post) => !isApiPost(post));
-    return baiCucBo.length > 0 ? baiCucBo : initialPosts;
+    const list = baiCucBo.length > 0 ? baiCucBo : initialPosts;
+    return list.map(normalizePostAssets);
   } catch {
-    return initialPosts;
+    return initialPosts.map(normalizePostAssets);
   }
 }
 
@@ -111,7 +131,9 @@ function App() {
       try {
         setLoading(true);
         setError('');
-        const apiPosts = await getPosts(controller.signal);
+        const apiPosts = (await getPosts(controller.signal)).map(
+          normalizePostAssets
+        );
         setPosts((current) => mergeApiPosts(current, apiPosts));
       } catch (err) {
         if (err.name !== 'AbortError') {

@@ -1,4 +1,5 @@
 import { Compass, Sparkles, Users } from 'lucide-react';
+import { assetUrl } from '../utils/assetUrl';
 
 // Cột bên phải: Navigator chọn người đăng để chuyển tài khoản & mở trang Home riêng
 function RightSidebar({
@@ -73,7 +74,10 @@ function RightSidebar({
         </div>
 
         <div className="tk-community-banner">
-          <img src="./images/chibi-community.jpg" alt="Cộng đồng Trikun Social" />
+          <img
+            src={assetUrl('./images/chibi-community.jpg')}
+            alt="Cộng đồng Trikun Social"
+          />
           <div className="tk-community-overlay">
             <strong>Trikun Social</strong>
             <span>Kết nối lớp học &amp; bản đồ địa điểm</span>
